@@ -3,10 +3,6 @@ import * as THREE from "three";
 import { GLTFLoader } from "../vendor/jsm/loaders/GLTFLoader.js";
 import { clone as cloneRig } from "../vendor/jsm/utils/SkeletonUtils.js";
 
-const BODIES = ["jacket", "hoodie", "dress", "coat"];
-const HEADS = ["short", "bob", "long", "bun", "curly", "beanie", "cap", "brim", "mascot"];
-const CREATURES = ["lurker", "hunch", "spider", "wendigo", "flesh", "gurgle", "turned"];
-const REGIONS = ["skin", "top", "bottom", "shoes", "accent", "mouth"];
 // What a disguised creature turns out to be, once it stops pretending.
 const TRUE_FORM = { Glutton: "gurgle", Starer: "flesh", Shifter: "lurker", Twitcher: "hunch", Carrier: "wendigo" };
 
@@ -98,15 +94,26 @@ export const halo = (color, size) => {
 
 export async function loadCast(progress = () => {}) {
   const loader = new GLTFLoader();
-  const names = [...BODIES, ...HEADS.map((h) => "head_" + h), ...CREATURES];
-  let done = 0;
-  await Promise.all(names.map(async (name) => {
-    const gltf = await loader.loadAsync(new URL(`../assets/models/${name}.glb`, import.meta.url).href);
+  const res = await fetch(new URL("../assets/models.json", import.meta.url));
+  if (!res.ok) throw new Error("models: " + res.status);
+  // Almost all of the wait is this one file, so its bytes are the progress bar.
+  const size = 5.1e6, chunks = [];
+  let got = 0;
+  for (const reader = res.body.getReader(); ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    progress(Math.min(0.95, got / size));
+  }
+  const packed = JSON.parse(await new Blob(chunks).text());
+  await Promise.all(packed.map(async ({ name, glb }) => {
+    const gltf = await loader.parseAsync(Uint8Array.from(atob(glb), (c) => c.charCodeAt(0)).buffer, "");
     let mesh;
     gltf.scene.traverse((o) => { if (o.isSkinnedMesh) mesh = o; });
     models[name] = { scene: gltf.scene, geometry: mesh.geometry, extras: mesh.userData };
-    progress(++done / names.length);
   }));
+  progress(1);
 }
 
 const linear = (hex) => new THREE.Color(hex);

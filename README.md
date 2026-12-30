@@ -28,6 +28,7 @@ Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move t
 | `src/view.js` | Rendering and the CCTV look. Lowers resolution by itself on slow devices |
 | `src/sound.js` | Every sound, synthesised. No audio files |
 | `tools/make_models.py` | Every character, sculpted in code and exported as rigged `.glb` |
+| `tools/pack_models.py` | Packs the `.glb` files into the one file the game loads |
 | `tools/make_textures.py` | Every texture |
 | `dev/lineup.html` | Look at the characters: `?row=people`, `?one=3&d=2.6&y=1.7` |
 | `tests/playthrough.py` | Bot that plays full shifts in a headless browser |
@@ -36,7 +37,7 @@ Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move t
 
 1. Sculpt it in `tools/make_models.py` and run `python3 tools/make_models.py yourmonster`
    (needs `pip install numpy scipy pillow scikit-image fast-simplification`).
-2. Add the file name to `CREATURES` in `src/cast.js`, and a walk in `poseCreature` if it needs its own.
+2. Run `python3 tools/pack_models.py` (the game loads the packed `assets/models.json`), and add a walk in `poseCreature` if it needs its own.
 3. Add the name to `Monsters` and `Unlock` in `src/config.js`, a radio line in `src/lore.js` and a voice in `src/sound.js`.
 
 ## Assets
