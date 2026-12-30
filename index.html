@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Train</title>
+<meta name="claude:search" content="Last Train is a first-person horror game played in the browser. You are the conductor of a night train: watch the cameras, open and shut the doors, move passengers between cars, and burn a car when something aboard isn't human. Dark, grimy subway look with original 3D characters. Similar to anomaly-spotting and night-shift camera horror games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a100f">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-mode="loading" data-view="Platform">
+<main id="stage">
+  <canvas id="picture" aria-label="Game view"></canvas>
+  <div id="labels"></div>
+
+  <header id="top">
+    <div class="where"><b id="station">Last Light</b><span id="clock"></span></div>
+    <ol id="line" aria-hidden="true"></ol>
+    <dl id="tally">
+      <div><dt>Aboard</dt><dd id="people">0</dd></div>
+      <div><dt>Need</dt><dd id="quota">7</dd></div>
+      <div><dt>Fires</dt><dd id="fires">4</dd></div>
+    </dl>
+    <div id="power" role="meter" aria-label="Power" aria-valuemin="0" aria-valuemax="100"><i></i><span>Power 100%</span></div>
+  </header>
+  <div id="tag"></div>
+  <p id="say" role="status"></p>
+  <nav id="corner"><button id="mute" type="button" aria-pressed="false">Sound on</button><button id="pause" type="button">Pause</button></nav>
+
+  <section id="title" class="sheet">
+    <h1>Last Train</h1>
+    <p class="lead">You're the conductor. Get people home. Not everything on the platform is people.</p>
+    <p class="rule">People can <b>act</b> wrong. Creatures <b>look</b> wrong: a monster, or eyes that light up.</p>
+    <div id="levels">
+      <button type="button" data-level="Normal" disabled><b>Normal</b><span>Bring 7 home</span><span>4 fires</span></button>
+      <button type="button" data-level="Hard" disabled><b>Hard</b><span>Bring 8 home</span><span>3 fires</span></button>
+      <button type="button" data-level="Nightmare" disabled><b>Nightmare</b><span>Bring 8 home</span><span>2 fires</span></button>
+    </div>
+    <p id="loading"><i></i><span>Loading</span></p>
+    <p class="small">Headphones help. Contains a jumpscare and flashing lights.</p>
+  </section>
+
+  <section id="paused" class="sheet" hidden><h2>Paused</h2><button type="button" id="resume">Back to work</button><button type="button" id="quit" class="quiet">End shift</button></section>
+
+  <section id="report" hidden>
+    <div class="paper">
+      <h2 id="verdict"></h2>
+      <p id="why"></p>
+      <table id="sums"><tbody></tbody></table>
+      <h3>Who they were</h3>
+      <ul id="roll"></ul>
+      <button type="button" id="again">Work another shift</button>
+    </div>
+  </section>
+</main>
+
+<aside id="desk">
+  <div id="views" role="tablist">
+    <button type="button" role="tab" data-view="Cockpit">Cockpit</button>
+    <button type="button" role="tab" data-view="Platform">Platform</button>
+    <button type="button" role="tab" data-view="Car1">Car 1<sup></sup></button>
+    <button type="button" role="tab" data-view="Car2">Car 2<sup></sup></button>
+  </div>
+  <div id="acts">
+    <button type="button" id="doors"><b>Shut doors</b><small>train doors</small></button>
+    <button type="button" id="cabin"><b>Shut cockpit</b><small>your door</small></button>
+    <button type="button" id="burn"><b>Burn car</b><small>pick a car camera</small></button>
+  </div>
+  <div id="riders"></div>
+</aside>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

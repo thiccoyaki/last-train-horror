@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Line-up</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import * as Cast from "../src/cast.js";
+const q=new URLSearchParams(location.search);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.2;r.shadowMap.enabled=true;
+const s=new THREE.Scene();s.background=new THREE.Color(0x3a3f44);
+s.add(new THREE.HemisphereLight(0xcfe0ff,0x40352a,1.1));
+const k=new THREE.DirectionalLight(0xfff0dd,2.6);k.position.set(3,5,6);k.castShadow=true;Object.assign(k.shadow.camera,{left:-8,right:8,top:5,bottom:-3});s.add(k);
+const rim=new THREE.DirectionalLight(0x88aaff,1.6);rim.position.set(-4,3,-5);s.add(rim);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.MeshStandardMaterial({color:0x55585c}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s.add(fl);
+await Cast.loadCast();
+const row=q.get("row")||"monsters";const t=+(q.get("t")||0.7);const list=[];
+if(row==="monsters")for(const n of["Lurker","Hunch","Spider","Wendigo","Flesh","Gurgle","turned"]){const w=Cast.makeCreature(n);w.phase=0;n==="turned"?Cast.poseTurned(w,t):Cast.poseCreature(w,q.has("move"),t);list.push(w)}
+else{const od=[null,"Coat","Umbrella","Costume","Dance","Rock","Mutter",null,null,null];od.forEach((o,i)=>{const w=Cast.makePerson(i*7+3+(+q.get("seed")||0),{oddity:o,disguised:i===7});w.phase=i;Cast.posePerson(w,o==="Dance"?"dance":i===8?"walk":o==="Rock"||i===9?"sit":"idle",t);if(o)Cast.quirk(w,o,t);w.glow.forEach(g=>g.visible=true);list.push(w)})}
+const gap=row==="monsters"?1.45:1.1;
+list.forEach((w,i)=>{w.root.position.x=(i-(list.length-1)/2)*gap;w.root.rotation.y=+(q.get("turn")||-0.35);s.add(w.root)});
+const c=new THREE.PerspectiveCamera(22,innerWidth/innerHeight,.1,100);const one=q.get("one");
+if(one!==null){const w=list[+one];c.position.set(w.root.position.x,+(q.get("y")||1.3),+(q.get("d")||4));c.lookAt(w.root.position.x,+(q.get("y")||1.3)-0.05,0)}
+else{c.position.set(0,1.7,row==="monsters"?14.5:14.5);c.lookAt(0,1.0,0)}
+r.render(s,c);document.title="ready";
+</script>

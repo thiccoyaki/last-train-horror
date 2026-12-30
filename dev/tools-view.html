@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from "three";import * as Cast from "../src/cast.js";import {texturesReady} from "../src/kit.js";import {makeWorld,CAMERAS,SEATS,CARS} from "../src/world.js";
+const q=new URLSearchParams(location.search);const v=q.get("v");
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;
+const s=new THREE.Scene();const w=makeWorld(s);await Promise.all([Cast.loadCast(),texturesReady()]);
+s.environment=new THREE.PMREMGenerator(r).fromEquirectangular(w.env).texture;s.environmentIntensity=.35;
+const riding=q.has("ride");w.setDoors(+(q.get("doors")??0));w.travel(1,riding?20:0,riding?500:0,q.has("city"));
+const put=(f,x,z,y)=>{f.root.position.set(x,0,z);f.root.rotation.y=y;s.add(f.root)};
+if(v==="Platform"){const a=Cast.makePerson(5,{});Cast.posePerson(a,"walk",.3);put(a,.3,4.2,Math.PI);const c=Cast.makeCreature(q.get("m")||"Wendigo");Cast.poseCreature(c,true,.4);put(c,-.35,+(q.get("mz")||9),Math.PI)}
+if(v.startsWith("Car")){const cx=CARS[v[3]];SEATS.forEach((p,i)=>{if(i===3){const c=Cast.makeCreature("Lurker");Cast.poseCreature(c,true,1);put(c,cx+p.x,0,Math.PI/2);return}const a=Cast.makePerson(i*13+2,{oddity:i===5?"Coat":null,disguised:i===2});Cast.posePerson(a,"sit",i);a.glow.forEach(g=>g.visible=true);put(a,cx+p.x,p.z,p.z>0?Math.PI:0)})}
+w.show(v);w.light(v,{t:1,power:q.has("dark")?0:1,burn:{1:0,2:0},flash:0});
+const cc=CAMERAS[v];const c=new THREE.PerspectiveCamera(cc.fov,innerWidth/innerHeight,.05,300);c.position.set(...cc.at);
+if(v==="Cockpit"){const y=+(q.get("yaw")||0);c.lookAt(cc.at[0]+Math.cos(y),cc.at[1]-.18,cc.at[2]+Math.sin(y))}else c.lookAt(...cc.to);
+r.render(s,c);console.warn("calls",r.info.render.calls,"tris",r.info.render.triangles);document.title="ready";
+</script>

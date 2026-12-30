@@ -1,0 +1,57 @@
+// Every number a designer might want to change for Last Train.
+//
+// THE RULE THE WHOLE GAME RESTS ON: people can act wrong, creatures ARE wrong.
+//   Weird human   odd behaviour or clothes, normal body, normal eyes. Always safe.
+//   Monster       a monster from the moment you see it.
+//   Disguised     looks human, but its eyes light up every few seconds. No human's do.
+// Never add a creature without a body tell, and never give a human one.
+
+export const Config = {
+  Difficulty: {
+    // fires: how many times a car can be cleansed    quota: people needed at the last stop
+    // penalty: added to the quota per human burned   creatures: in a whole shift, never two at a stop
+    // feed: seconds between meals                    flash: seconds between eye flashes
+    Normal: { fires: 4, quota: 7, penalty: 1, creatures: 5, feed: 40, flash: 3 },
+    Hard: { fires: 3, quota: 8, penalty: 2, creatures: 6, feed: 32, flash: 4.5 },
+    Nightmare: { fires: 2, quota: 8, penalty: 3, creatures: 7, feed: 26, flash: 6 },
+  },
+  Shift: {
+    stops: 12,
+    stopSeconds: 24,
+    rideSeconds: 14,
+    pairs: 4, // stops where two people wait. Everywhere else it's one.
+    gap: 5, // seconds between them
+    behind: 0.14, // a creature stays this far behind the last human still on the platform
+    walk: 0.068, // share of the walk down the hallway, a second
+    seats: 8, // per car
+    weird: 0.4, // share of humans who are odd
+    patience: [4, 8], // how long a creature stands at shut doors before giving up
+  },
+  Power: {
+    full: 100,
+    doors: 5, // per second, holding the train doors shut at a stop
+    cockpit: 4, // per second, cockpit door shut
+    camera: 0.6, // per second, while on a camera
+    charge: 4, // per second, while the train is moving
+    back: 25, // after a blackout, everything returns at this much
+    blackoutCharge: 3, // during a blackout, moving or not
+  },
+  Doors: { closeSeconds: 1, blockAt: 0.65 },
+  Feeding: {
+    monster: 0.7, // monsters eat this much faster
+    shy: 9, // how long it will hold off while its car is being watched
+    transformAt: 2, // meals before a disguised creature stops pretending
+    grace: 7, // seconds from the last passenger to it reaching the cockpit
+  },
+  Burn: { seconds: 3 }, // warning before it fires; press again to cancel
+
+  Disguised: ["Glutton", "Starer", "Shifter", "Twitcher", "Carrier"],
+  // The Roblox version has eleven. These are the ones with a model here so far.
+  Monsters: ["Lurker", "Hunch", "Spider", "Wendigo", "Flesh", "Gurgle"],
+  Oddities: ["Mutter", "Laugh", "Hum", "Wall", "Dance", "Rock", "Coat", "Umbrella", "Costume"],
+  // The first stop each creature can turn up at.
+  Unlock: {
+    Lurker: 2, Twitcher: 2, Hunch: 3, Glutton: 3, Spider: 4, Starer: 4,
+    Wendigo: 5, Shifter: 6, Flesh: 7, Carrier: 7, Gurgle: 8,
+  },
+};
