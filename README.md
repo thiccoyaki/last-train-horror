@@ -10,7 +10,7 @@ A port of the Roblox version.
 
 ```bash
 npm start      # http://localhost:5188  (any static server works, there is no build step)
-npm test       # the 14 rule tests, with simulated players
+npm test       # the 15 rule tests, with simulated players
 ```
 
 Keys: `1`-`4` cameras, front of the train to back and then the platform, `D` doors, `C` cockpit door, `F` fire (twice), `M` move the picked passenger, `P` pause.

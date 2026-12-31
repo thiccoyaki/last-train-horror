@@ -44,7 +44,7 @@ export const Config = {
     back: 25, // after a blackout, everything returns at this much
     blackoutCharge: 3, // during a blackout, moving or not
   },
-  Doors: { closeSeconds: 1, blockAt: 0.65 },
+  Doors: { closeSeconds: 0.55, blockAt: 0.65 },
   Feeding: {
     monster: 0.7, // monsters eat this much faster
     shy: 9, // how long it will hold off while its car is being watched

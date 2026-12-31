@@ -41,6 +41,12 @@ test("shut doors keep a creature out until it gives up", () => {
   assert(Rules.setDoors(s, true));
   assert(has(run(s, 12), "GaveUp") && aboard(s) === 0);
 });
+test("doors stop a sprinter from the moment you press, even at the last step", () => {
+  const s = at(["Lurker"]);
+  Object.assign(s.people[0], { at: 0.99, delay: 0, runner: true, sprinting: true });
+  assert(Rules.setDoors(s, true));
+  assert(!has(run(s, 3), "Boarded") && aboard(s) === 0);
+});
 test("shutting too early runs the power out and lets it in", () => {
   const s = at(["Human", "Human", "Lurker"]);
   s.power = 40;

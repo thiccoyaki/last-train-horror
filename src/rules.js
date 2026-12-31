@@ -200,7 +200,8 @@ function depart(s, events) {
 }
 
 function walkers(s, dt, events) {
-  const open = s.doors < Config.Doors.blockAt;
+  // Pressing the button is what counts. The slide is only for show, or things slip through doors you shut in time.
+  const open = !s.doorsWanted && s.doors < Config.Doors.blockAt;
   const giveUp = (p) => {
     p.patience -= dt;
     if (p.patience <= 0) {
