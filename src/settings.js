@@ -47,6 +47,7 @@ export function pop() {
   const top = stack.pop();
   if (!top) return false;
   top.panel.hidden = true;
+  if (openPanel()?.id === "paused") Sound.pauseSound(true); // settings turned it on so you could hear the sliders
   refresh();
   if (top.back?.isConnected && top.back !== document.body) top.back.focus({ preventScroll: true });
   return true;

@@ -13,11 +13,20 @@ let radioNow = null, radioUntil = 0;
 export let muted = false;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
+let paused = false;
+// Phones stop the audio for calls, alarms and app switching, and only a tap may start it again.
+const wake = () => { if (ctx && !paused && ctx.state !== "running") ctx.resume().catch(() => {}); };
+for (const e of ["touchend", "pointerup", "click", "keydown"]) addEventListener(e, wake, { capture: true, passive: true });
+export const soundState = () => (ctx ? ctx.state : "none");
+
 export function startSound() {
-  if (ctx) { ctx.resume(); return; }
+  // iPhones treat page audio like a ringtone and mute it with the silent switch. This is a game: play it.
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* older iOS */ }
+  if (ctx) { paused = false; wake(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   ctx = new AC();
+  ctx.resume().catch(() => {});
   const squash = ctx.createDynamicsCompressor();
   squash.threshold.value = -16; squash.ratio.value = 6;
   master = ctx.createGain();
@@ -66,7 +75,7 @@ export function setVolume(name, level) {
   want[name] = level * level;
   if (ctx) volume[name].gain.setTargetAtTime(want[name], ctx.currentTime, 0.03);
 }
-export const pauseSound = (p) => ctx && (p ? ctx.suspend() : ctx.resume());
+export const pauseSound = (p) => { paused = p; if (ctx) (p ? ctx.suspend() : ctx.resume()).catch(() => {}); };
 
 // Continuous levels, set every frame.
 export function mix({ speed, view, danger, power, fire, camera }) {
