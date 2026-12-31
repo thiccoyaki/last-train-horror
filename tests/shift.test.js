@@ -170,7 +170,7 @@ function play(style, difficulty, seed) {
         for (const p of s.people) {
           if (p.car !== 0 || p.kind === "Human") continue;
           if (fooled[p.id] === undefined) fooled[p.id] = random() < (style === "sharp" ? 0 : p.runner ? 0.2 : p.monster ? 0.08 : 0.4);
-          if (!fooled[p.id] && p.at > 0.8) shut = true;
+          if (!fooled[p.id] && (p.at > 0.8 || p.sprinting)) shut = true;
         }
       }
       if (s.phase === "Stopped" && s.doorsWanted !== shut) Rules.setDoors(s, shut);
