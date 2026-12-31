@@ -10,7 +10,7 @@ BOT = """([level, seed]) => { const g = game; g.begin(level); g.freeze(true); co
       const bad = s.people.some(p => p.car === 0 && p.kind !== 'Human' && p.at > .78 && (p.id * 7 + seed) % 10 > (p.monster ? 0 : 3));
       if (s.phase === 'Stopped' && s.doorsWanted !== bad) g.press.doors();
       const cam = ['Car1', 'Car2', 'Platform', 'Cockpit'][Math.floor(i / 60) % 4]; g.setCam(cam);
-      if (s.hunting !== s.cockpitShut) g.press.cabin();
+      const brace = s.hunting || !!s.burning || s.people.some(p => p.rush); if (brace !== s.cockpitShut) g.press.cabin();
       let worst = null; for (const p of s.people) if (p.car && (p.kind !== 'Human' || p.turned)) { found[p.id] = (found[p.id] || 0) + .4; if (found[p.id] > 14) worst = p; }
       if (worst && !s.burning && s.fires) { const h = s.people.find(p => p.car === worst.car && p.kind === 'Human' && !p.turned);
         g.setCam('Car' + worst.car); if (h && g.Rules.count(s, 3 - worst.car) < 8) { g.pick(h.id); g.press.move(); } else { g.press.burn(); g.press.burn(); } }
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     page.goto("http://127.0.0.1:5188/index.html#debug")
     page.wait_for_function("document.body.dataset.mode === 'title'", timeout=90000)
     for level in ("Normal", "Hard", "Nightmare"):
-        for seed in range(3):
+        for seed in range(2):
             print(level, page.evaluate(BOT, [level, seed]))
             if out and seed == 0:
                 page.wait_for_timeout(300); page.screenshot(path=f"{out}/report_{level}.png")

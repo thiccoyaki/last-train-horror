@@ -1,4 +1,4 @@
-// The Roblox version's eleven tests, plus sprinters and stops with two creatures.
+// The Roblox version's eleven tests, plus sprinters, pairs of creatures, and the rush for the cockpit.
 import assert from "node:assert/strict";
 import { Config } from "../src/config.js";
 import * as Rules from "../src/rules.js";
@@ -132,6 +132,31 @@ test("a creature never gets ahead of a human, doors open or shut", () => {
   }
 });
 
+test("fire sends creatures in the other car to the cockpit: a shut door holds, an open one doesn't", () => {
+  for (const shut of [true, false]) for (const car of [1, 2]) {
+    const s = at(["Human", "Human", "Twitcher"]);
+    run(s, 20);
+    const t = s.people.find((p) => p.kind === "Twitcher");
+    for (const p of s.people) p.due = 99;
+    if (car === 2) Rules.move(s, t.id);
+    else for (const p of [...s.people]) if (p !== t) Rules.move(s, p.id);
+    Rules.setCockpit(s, shut);
+    Rules.burn(s, 3 - car);
+    const seen = run(s, 3.1);
+    assert(has(seen, "Rush") && t.rush && !Rules.move(s, t.id));
+    const after = run(s, 9);
+    if (shut) assert(has(after, "RushOver") && !t.rush && t.car === 1 && s.phase !== "Lost");
+    else assert(after.some((e) => e.type === "Lost" && e.id === t.id));
+  }
+});
+test("nearly every stop has a creature, and there are always enough people to win", () => {
+  for (const [name, d] of Object.entries(Config.Difficulty)) for (let seed = 1; seed <= 200; seed++) {
+    const plan = Rules.plan(name, seeded(seed));
+    const humans = plan.flat().filter((q) => q.kind === "Human").length;
+    assert.equal(humans, d.humans);
+    assert(plan.every((q) => q.length > 0) && plan.slice(1).filter((q) => q.some((c) => c.kind !== "Human")).length === d.creatures);
+  }
+});
 test("a sprinter waits for the humans to board, then outruns everything, but doors still stop it", () => {
   const s = Rules.create("Normal", seeded(4));
   s.plan[0] = [{ kind: "Human" }, { kind: "Lurker", runner: true }];
@@ -188,7 +213,8 @@ function play(style, difficulty, seed) {
           for (const p of s.people) if (p.car === worst.car && Rules.living(p) && !moved) moved = !!Rules.move(s, p.id);
           if (!moved) Rules.burn(s, worst.car);
         }
-        if (s.hunting !== s.cockpitShut) Rules.setCockpit(s, s.hunting);
+        const brace = s.hunting || !!s.burning || s.people.some((p) => p.rush);
+        if (brace !== s.cockpitShut) Rules.setCockpit(s, brace);
       } else if (style === "burner" && !s.burning && s.fires > 0 && Rules.count(s, 1) >= 4) Rules.burn(s, 1);
     }
     Rules.step(s, DT);

@@ -10,7 +10,7 @@ A port of the Roblox version ([steal-from-floor-13](https://github.com/thiccoyak
 
 ```bash
 npm start      # http://localhost:5188  (any static server works, there is no build step)
-npm test       # the 12 rule tests, with simulated players
+npm test       # the 14 rule tests, with simulated players
 ```
 
 Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move the picked passenger, `P` pause.
@@ -20,7 +20,7 @@ Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move t
 | File | What it does |
 |---|---|
 | `src/config.js` | Every tunable number, creature lists, unlock stops |
-| `src/rules.js` | The whole shift as plain logic. Ported from `ShiftRules.luau`, plus sprinting monsters and stops with two creatures |
+| `src/rules.js` | The whole shift as plain logic. Ported from `ShiftRules.luau`, plus sprinting monsters stops with two creatures, and the rush for the cockpit when a car burns |
 | `src/main.js` | Loop, buttons, messages, jumpscare, report |
 | `src/visitors.js` | Places passengers, their quirks and tells |
 | `src/cast.js` | Loads and dresses characters, all animation |

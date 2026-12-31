@@ -9,18 +9,18 @@
 export const Config = {
   Difficulty: {
     // fires: how many times a car can be cleansed    quota: people needed at the last stop
-    // penalty: added to the quota per human burned   creatures: stops with one, in a whole shift
+    // penalty: added to the quota per human burned   creatures: how many of the 11 stops after the first have one
+    // humans: people waiting in a whole shift, dealt separately so creatures never use up their places
     // double: chance a second creature comes with it   runner: chance a monster is a sprinter
     // feed: seconds between meals                    flash: seconds between eye flashes
-    Normal: { fires: 4, quota: 7, penalty: 1, creatures: 5, feed: 40, flash: 3, double: 0.3, runner: 0.4 },
-    Hard: { fires: 3, quota: 8, penalty: 2, creatures: 6, feed: 32, flash: 4.5, double: 0.4, runner: 0.55 },
-    Nightmare: { fires: 2, quota: 8, penalty: 3, creatures: 7, feed: 26, flash: 6, double: 0.5, runner: 0.7 },
+    Normal: { fires: 4, quota: 7, penalty: 1, creatures: 9, humans: 11, feed: 40, flash: 3, double: 0.3, runner: 0.4 },
+    Hard: { fires: 3, quota: 8, penalty: 2, creatures: 10, humans: 10, feed: 32, flash: 4.5, double: 0.4, runner: 0.55 },
+    Nightmare: { fires: 2, quota: 8, penalty: 3, creatures: 11, humans: 9, feed: 26, flash: 6, double: 0.5, runner: 0.7 },
   },
   Shift: {
     stops: 12,
     stopSeconds: 24,
     rideSeconds: 14,
-    pairs: 4, // stops where two people wait. Everywhere else it's one.
     gap: 5, // seconds between them
     behind: 0.14, // a creature stays this far behind the last human still on the platform
     // Sprinters wait until every human is aboard, freeze for a moment, then run flat out.
@@ -51,7 +51,12 @@ export const Config = {
     transformAt: 2, // meals before a disguised creature stops pretending
     grace: 7, // seconds from the last passenger to it reaching the cockpit
   },
-  Burn: { seconds: 3 }, // warning before it fires; press again to cancel
+  Burn: {
+    seconds: 3, // warning before it fires; press again to cancel
+    // Fire in one car sends every creature in the other one running for the cockpit.
+    reach: { 1: 2.2, 2: 3.4 }, // seconds to get there, by the car it starts in
+    pound: 4, // how long it beats on a shut door before giving up
+  },
 
   Disguised: ["Glutton", "Starer", "Shifter", "Twitcher", "Carrier"],
   Monsters: ["Lurker", "Doll", "Scarecrow", "Hunch", "Spider", "Wendigo", "Spiny", "Roach", "Flesh", "Reptile", "Gurgle"],

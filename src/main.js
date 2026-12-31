@@ -165,6 +165,7 @@ const first = [
   [11, "Dispatch: Let people in. If it isn't people, shut the doors."],
   [21, "Dispatch: Shut doors drain power, so don't hold them all night."],
   [33, "Dispatch: Something eats aboard? Move people out, then burn that car."],
+  [45, "Dispatch: Shut your cockpit before you burn. Fire makes the rest of them run."],
 ];
 let lessons = [];
 function begin(level) {
@@ -215,7 +216,7 @@ function handle(events) {
     } else if (e.type === "Transformed") { if (who) { visitors.transform(who); hurt[who.car] = 2.2; } Sound.play("transform"); say("Something back there has stopped pretending.", "bad", true); }
     else if (e.type === "Blackout") { Sound.play("blackout"); glitch = 1; say("Power's gone. Every door just opened.", "bad", true); }
     else if (e.type === "PowerBack") { Sound.play("good"); say("Power's back.", "good", true); }
-    else if (e.type === "BurnStarted") { Sound.play("arm"); say(`Burning car ${e.car}. Press again to stop it.`, "bad", true); }
+    else if (e.type === "BurnStarted") { Sound.play("arm"); say(`Burning car ${e.car}. Shut your cockpit: anything in the other car will run for you.`, "bad", true); }
     else if (e.type === "BurnCancelled") { Sound.play("click"); say("Fire called off.", "info", true); }
     else if (e.type === "Burned") {
       burn[e.car] = 1; view.shake = 1;
@@ -224,19 +225,21 @@ function handle(events) {
       setTimeout(() => ids.forEach((id) => visitors.remove(id)), 900);
       say(e.humans ? `Car ${e.car} is clean. ${e.humans} of them ${e.humans === 1 ? "was" : "were"} human.` : `Car ${e.car} is clean. Nobody human in there.`, e.humans ? "bad" : "good", true);
     } else if (e.type === "Hunting") { knockAt = now + 3; say("Nobody left back there. It's coming to the cockpit. SHUT YOUR DOOR.", "bad", true); Sound.play("transform"); }
+    else if (e.type === "Rush") { knockAt = 0; glitch = 1; Sound.play("transform"); say(e.ids.length > 1 ? "They're running for the cockpit!" : "It's running for the cockpit!", "bad", true); }
+    else if (e.type === "RushOver") { say("It gave up on your door. It's in car 1.", "good", true); Sound.play("good"); }
     else if (e.type === "HuntOver") say("It went back for the passengers.", "info", true);
     else if (e.type === "Radio") say("Dispatch: " + RADIO[e.oddity || e.kind], "radio");
     else if (e.type === "Won") finish(true, "You got enough of them to the last stop.", 6);
     else if (e.type === "Lost") {
-      if (e.reason === "eaten") { jump(); finish(false, "It got into the cockpit.", 3.4); }
+      if (e.reason === "eaten") { jump(e.id); finish(false, "It got into the cockpit.", 3.4); }
       else finish(false, "Not enough of them made it to the last stop.", 6);
     }
   }
 }
 function finish(won, why, wait) { outcome = { won, why }; ending = now + wait; keep("last-train-taught", "1"); }
 
-function jump() {
-  const h = visitors.hunter;
+function jump(id) {
+  const h = (id && Rules.find(state, id)) || visitors.hunter;
   if (h) { const f = visitors.figures.get(h.id); if (f) f.root.visible = false; visitors.remove(h.id); visitors.taken = h.id; }
   cam = "Cockpit"; body.dataset.view = cam; picked = null;
   scare = { who: makeCreature(h ? h.kind : "Lurker"), at: now };
@@ -392,7 +395,7 @@ function tick(dt) {
   // Danger is only ever what the player could already see. It never gives a disguise away.
   let threat = 0;
   if (s) for (const p of s.people) if (p.monster) threat = Math.max(threat, p.car ? 0.55 : 0.2 + 0.6 * p.at);
-  if (s && s.hunting) threat = 1;
+  if (s && (s.hunting || s.people.some((p) => p.rush))) threat = 1;
   if (dark) threat = Math.max(threat, 0.6);
   danger = ease(danger, ending ? 0 : threat, dt * 1.4);
   for (const g of visitors.growls) if (Math.random() < 0.6) Sound.play(g.kind, 0.15 + 0.85 * g.near * (cam === "Platform" ? 1 : 0.4));
@@ -407,6 +410,8 @@ function tick(dt) {
     knockAt = now + 1.7;
     if (s.cockpitShut) { Sound.play("knock"); view.shake = 0.8; }
   }
+  if (s && !ending && now > knockAt && s.cockpitShut && s.people.some((p) => p.rush && p.rush.pound > 0)) { knockAt = now + 0.8; Sound.play("knock"); view.shake = 1; }
+  if (s && !ending && now > runAt && s.people.some((p) => p.rush && !p.rush.pound)) { runAt = now + 0.13; Sound.play("run"); }
   if (speed > 3) { clackAt -= dt * speed; if (clackAt < 0) { clackAt = 26; Sound.play("clack"); } }
   if (s && s.phase === "Stopped" && now > stepAt && cam === "Platform" && s.people.some((p) => p.car === 0 && !p.monster && p.delay <= 0 && p.at < 1)) { stepAt = now + 0.43; Sound.play("step"); }
   if (s && now > runAt && s.people.some((p) => p.sprinting && p.car === 0 && p.at < 1)) { runAt = now + 0.15; Sound.play("run"); }

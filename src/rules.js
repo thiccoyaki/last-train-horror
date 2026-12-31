@@ -3,7 +3,7 @@
 // Ported from ShiftRules.luau, then given sprinting monsters and stops with two creatures.
 //
 // person: { id, kind, oddity, car (0 = platform, 1, 2), at (1 = at the doors), delay, patience,
-//           runner, windup, sprinting, due, eaten, monster (visibly not human), turned (a Carrier's zombie), fate }
+//           runner, windup, sprinting, rush (running for the cockpit), due, eaten, monster (visibly not human), turned (a Carrier's zombie), fate }
 
 import { Config } from "./config.js";
 
@@ -27,31 +27,31 @@ export function plan(difficulty, roll) {
     const swap = 1 + Math.floor(roll() * i);
     [deck[i], deck[swap]] = [deck[swap], deck[i]];
   }
-  const pairs = [];
-  pairs[1] = true;
-  for (let stop = 2; stop <= SHIFT.stops; stop++) pairs[stop] = stop <= SHIFT.pairs;
-  for (let i = SHIFT.stops; i >= 3; i--) {
-    const swap = 2 + Math.floor(roll() * (i - 1));
-    [pairs[i], pairs[swap]] = [pairs[swap], pairs[i]];
+  // People: two at the first stop, at least one anywhere without a creature, and the rest dealt
+  // out one at a time. A stop with a creature gets one person at most, or there'd be no time.
+  const people = [];
+  let left = Config.Difficulty[difficulty].humans - 2;
+  people[1] = 2;
+  for (let stop = 2; stop <= SHIFT.stops; stop++) { people[stop] = deck[stop - 1] ? 0 : 1; left -= people[stop]; }
+  while (left > 0) {
+    const room = [];
+    for (let stop = 2; stop <= SHIFT.stops; stop++) if (people[stop] < (deck[stop - 1] ? 1 : 2)) room.push(stop);
+    if (!room.length) break;
+    people[pick(room, roll)]++;
+    left--;
   }
   const out = [];
   for (let stop = 1; stop <= SHIFT.stops; stop++) {
     const queue = [];
-    const waiting = pairs[stop] ? 2 : 1;
-    const creature = stop > 1 && deck[stop - 1];
-    for (let i = 1; i <= waiting; i++) {
-      // Humans walk first. The creature is always the last one through.
-      if (creature && i === waiting) {
-        const many = stop >= SHIFT.doublesFrom && roll() < double ? 2 : 1;
-        for (let k = 0; k < many; k++) {
-          const from = roll() < 0.5 ? Config.Disguised : Config.Monsters;
-          const kind = pick(from.filter((c) => Config.Unlock[c] <= stop && !queue.some((q) => q.kind === c)), roll);
-          // Only monsters sprint. Something still pretending to be a person would give itself away.
-          queue.push({ kind, runner: from === Config.Monsters && stop >= SHIFT.runnersFrom && roll() < runner });
-        }
-      } else {
-        const oddity = roll() < SHIFT.weird ? pick(Config.Oddities, roll) : undefined;
-        queue.push({ kind: "Human", oddity });
+    // Humans walk first. Creatures always come last.
+    for (let i = 0; i < people[stop]; i++) queue.push({ kind: "Human", oddity: roll() < SHIFT.weird ? pick(Config.Oddities, roll) : undefined });
+    if (stop > 1 && deck[stop - 1]) {
+      const many = stop >= SHIFT.doublesFrom && roll() < double ? 2 : 1;
+      for (let k = 0; k < many; k++) {
+        const from = roll() < 0.5 ? Config.Disguised : Config.Monsters;
+        const kind = pick(from.filter((c) => Config.Unlock[c] <= stop && !queue.some((q) => q.kind === c)), roll);
+        // Only monsters sprint. Something still pretending to be a person would give itself away.
+        queue.push({ kind, runner: from === Config.Monsters && stop >= SHIFT.runnersFrom && roll() < runner });
       }
     }
     out.push(queue);
@@ -104,7 +104,7 @@ export function setCockpit(s, shut) {
 // Sends someone to the other car. Only people who still look human will do as they're told.
 export function move(s, id) {
   const p = find(s, id);
-  if (!running(s) || !p || p.car === 0 || p.monster || p.turned) return null;
+  if (!running(s) || !p || p.car === 0 || p.monster || p.turned || p.rush) return null;
   const to = p.car === 1 ? 2 : 1;
   if (count(s, to) >= SHIFT.seats) return null;
   p.car = to;
@@ -268,7 +268,7 @@ function feeding(s, dt, events) {
   const rules = Config.Feeding;
   const feed = Config.Difficulty[s.difficulty].feed;
   for (const e of [...s.people]) {
-    if (e.car === 0 || e.kind === "Human" || !s.people.includes(e)) continue;
+    if (e.car === 0 || e.rush || e.kind === "Human" || !s.people.includes(e)) continue;
     e.due -= dt;
     if (e.due > 0) continue;
     const food = s.people.filter((p) => p.car !== 0 && living(p));
@@ -331,6 +331,33 @@ function fire(s, dt, events) {
   for (const p of inside) remove(s, p, "Burned");
   s.burned += humans;
   events.push({ type: "Burned", car: b.car, ids: inside.map((p) => p.id), humans, creatures: inside.length - humans });
+  // Whatever's in the other car smells the smoke and runs for the cockpit, straight through the
+  // flames if it has to.
+  const ids = [];
+  for (const p of s.people) {
+    if (p.car === 0 || p.kind === "Human") continue;
+    p.rush = { from: p.car, time: 0, pound: 0 };
+    p.car = 1;
+    ids.push(p.id);
+  }
+  if (ids.length) events.push({ type: "Rush", ids });
+}
+
+function rushing(s, dt, events) {
+  let over = false;
+  for (const p of s.people) {
+    if (!p.rush) continue;
+    p.rush.time += dt;
+    if (p.rush.time < Config.Burn.reach[p.rush.from]) continue;
+    if (!s.cockpitShut) {
+      s.phase = "Lost";
+      events.push({ type: "Lost", reason: "eaten", id: p.id, score: score(s) });
+      return;
+    }
+    p.rush.pound += dt;
+    if (p.rush.pound >= Config.Burn.pound) { p.rush = null; over = true; }
+  }
+  if (over && !s.people.some((p) => p.rush)) events.push({ type: "RushOver" });
 }
 
 export function step(s, dt) {
@@ -341,6 +368,8 @@ export function step(s, dt) {
   s.doors = target > s.doors ? Math.min(target, s.doors + slide) : Math.max(target, s.doors - slide);
   power(s, dt, events);
   fire(s, dt, events);
+  rushing(s, dt, events);
+  if (!running(s)) return events;
   if (s.phase === "Stopped") walkers(s, dt, events);
   feeding(s, dt, events);
   hunting(s, dt, events);

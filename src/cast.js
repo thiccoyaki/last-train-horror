@@ -322,6 +322,14 @@ export function posePerson(who, action, t) {
     b.shinL.rotation.x = 0.12 + 0.75 * Math.max(0, C(w)); b.shinR.rotation.x = 0.12 + 0.75 * Math.max(0, -C(w));
     b.armL.rotation.x = 0.5 * S(w); b.armR.rotation.x = -0.5 * S(w);
     b.foreL.rotation.x = -0.3; b.foreR.rotation.x = -0.3;
+  } else if (action === "run") { // arms out, head still. Nothing human runs like this.
+    const w = t * 15;
+    b.hips.position.y += 0.05 * A(C(w)) - 0.05;
+    b.hips.rotation.set(0.16, 0.12 * S(w), 0);
+    b.legL.rotation.x = -0.95 * S(w); b.legR.rotation.x = 0.95 * S(w);
+    b.shinL.rotation.x = 0.25 + 1.2 * Math.max(0, C(w)); b.shinR.rotation.x = 0.25 + 1.2 * Math.max(0, -C(w));
+    b.armL.rotation.set(-1.5 + 0.12 * S(w), 0, 0.1); b.armR.rotation.set(-1.5 - 0.12 * S(w), 0, -0.1);
+    b.head.rotation.set(-0.12, 0, 0);
   } else if (action === "sit") {
     b.hips.position.y -= 0.36;
     b.hips.position.z -= 0.02;

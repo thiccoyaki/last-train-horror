@@ -100,6 +100,19 @@ export function makeVisitors(scene, world) {
   function inCar(who, p, t, hunt) {
     const seat = SEATS[who.seat], cx = CARS[who.car], side = Math.sign(seat.z);
     const aisle = who.creature ? 0 : side * 0.28;
+    if (p.rush) { // the other car's on fire, and it wants yours
+      if (who.rushX === undefined) { who.rushX = p.rush.from === 2 ? -5.8 : who.root.position.x; who.rushZ = p.rush.from === 2 ? 0 : who.root.position.z; if (p.rush.from === 2) Cast.unsettle(who); }
+      const go = Math.min(1, p.rush.time / Config.Burn.reach[p.rush.from]), beat = go >= 1;
+      const row = (p.id % 3) - 1;
+      who.step = "rush";
+      place(who, mix(who.rushX, 5.72 - Math.abs(row) * 0.3 + (beat ? 0.07 * Math.sin(t * 17 + p.id) : 0), go), mix(who.rushZ, row * 0.24, Math.min(1, go * 3)), PI / 2);
+      who.creature ? Cast.poseCreature(who, true, t * 1.7) : Cast.posePerson(who, "run", t * (beat ? 0.6 : 1));
+      return;
+    }
+    if (who.rushX !== undefined) { // gave up on the door: back down the car
+      who.rushX = undefined;
+      who.since = t; who.fromX = who.root.position.x; who.fromZ = who.root.position.z;
+    }
     const k = (t - who.since) / WALK_IN;
     who.step = k < 1 ? "in" : "seat";
     if (k < 1) {
@@ -160,7 +173,7 @@ export function makeVisitors(scene, world) {
         who = put(p, build(p, Math.ceil(Math.random() * 900)));
         who.nextShift = t + 9 + Math.random() * 5;
       }
-      if (hunter === p && !who.creature) who = put({ ...p, monster: true }, build({ ...p, monster: true }));
+      if (hunter === p && !p.rush && !who.creature) who = put({ ...p, monster: true }, build({ ...p, monster: true }));
       if (p.car !== who.car) {
         const boarding = who.car === 0;
         who.seat = free(p.car);
@@ -177,7 +190,8 @@ export function makeVisitors(scene, world) {
       else inCar(who, p, t, hunter === p ? state.hunt : -1);
       Cast.settle(who, who.step, dt, p.car !== 0);
       // The disguised can't keep it up for long. Same rhythm for all of them.
-      if (who.glow.length) { const lit = (t + p.id * 0.7) % flash < 0.8; for (const g of who.glow) g.visible = lit; }
+      if (who.glow.length) { const lit = !!p.rush || (t + p.id * 0.7) % flash < 0.8; // no pretending while it's running at you
+        for (const g of who.glow) g.visible = lit; }
       if (["Mutter", "Laugh", "Hum"].includes(p.oddity) && !p.turned && t > who.nextLine) {
         who.line = who.line ? "" : speak(p.oddity);
         who.nextLine = t + 2 + Math.random() * 2;
