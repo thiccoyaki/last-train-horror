@@ -24,6 +24,7 @@ Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move t
 | `src/main.js` | Loop, buttons, messages, jumpscare, report |
 | `src/visitors.js` | Places passengers, their quirks and tells |
 | `src/cast.js` | Loads and dresses characters, all animation |
+| `settle()` in `src/cast.js` | Blends every pose into the next. Call it after posing and placing someone |
 | `src/world.js` | Train, cockpit, station, tunnel, city, lights, camera positions |
 | `src/view.js` | Rendering and the CCTV look. Lowers resolution by itself on slow devices |
 | `src/sound.js` | Every sound, synthesised. No audio files |
@@ -47,5 +48,5 @@ three.js (MIT) is in `vendor/`. The title font is Barlow Condensed (OFL) from Go
 
 ## Not here yet
 
-Co-op, five of the Roblox monsters (Doll, Scarecrow, Spiny, Roach, Reptile), the cockpit passenger,
+Co-op, the cockpit passenger,
 the rear camera, music and a shop.

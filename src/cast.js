@@ -97,7 +97,7 @@ export async function loadCast(progress = () => {}) {
   const res = await fetch(new URL("../assets/models.json", import.meta.url));
   if (!res.ok) throw new Error("models: " + res.status);
   // Almost all of the wait is this one file, so its bytes are the progress bar.
-  const size = 5.1e6, chunks = [];
+  const size = 4836544, chunks = [];
   let got = 0;
   for (const reader = res.body.getReader(); ;) {
     const { done, value } = await reader.read();
@@ -108,7 +108,8 @@ export async function loadCast(progress = () => {}) {
   }
   const packed = JSON.parse(await new Blob(chunks).text());
   await Promise.all(packed.map(async ({ name, glb }) => {
-    const gltf = await loader.parseAsync(Uint8Array.from(atob(glb), (c) => c.charCodeAt(0)).buffer, "");
+    const bytes = Uint8Array.from(atob(glb), (c) => c.charCodeAt(0));
+    const gltf = await loader.parseAsync(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), "");
     let mesh;
     gltf.scene.traverse((o) => { if (o.isSkinnedMesh) mesh = o; });
     models[name] = { scene: gltf.scene, geometry: mesh.geometry, extras: mesh.userData };
@@ -270,7 +271,42 @@ function rest(b) {
   for (const k in b) { b[k].rotation.set(0, 0, 0); b[k].position.copy(b[k].userData.home); }
 }
 
+// Eases from the last pose into a new one, so nobody snaps between walking, sitting and standing.
+// Call it after posing and placing someone. `stage` changes when they start doing something new.
+const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+export function settle(who, stage, dt, moveRoot = false) {
+  const bones = who.boneList ||= Object.values(who.bones);
+  const key = stage + who.act, root = who.root;
+  if (!who.pose) {
+    who.pose = bones.map((b) => ({ q: b.quaternion.clone(), p: b.position.clone(), q0: b.quaternion.clone(), p0: b.position.clone() }));
+    who.spot = root.position.clone(); who.spot0 = root.position.clone();
+    who.face = root.rotation.y; who.blend = 1; who.stage = key;
+    return;
+  }
+  if (key !== who.stage) {
+    who.stage = key;
+    who.blend = 0;
+    who.blendTime = who.person ? 0.42 : 0.2;
+    for (const s of who.pose) { s.q0.copy(s.q); s.p0.copy(s.p); }
+    who.spot0.copy(who.spot);
+  }
+  who.blend = Math.min(1, who.blend + dt / (who.blendTime || 0.3));
+  const k = who.blend * who.blend * (3 - 2 * who.blend);
+  bones.forEach((b, i) => {
+    const s = who.pose[i];
+    if (k < 1) { b.quaternion.slerp(s.q0, 1 - k); b.position.lerpVectors(s.p0, b.position, k); }
+    s.q.copy(b.quaternion); s.p.copy(b.position);
+  });
+  if (moveRoot && k < 1 && who.spot0.distanceTo(root.position) < 2) root.position.lerpVectors(who.spot0, root.position, k);
+  who.spot.copy(root.position);
+  who.face += turn(who.face, root.rotation.y) * Math.min(1, dt * 11);
+  root.rotation.y = who.face;
+}
+// Forget the last pose, for when someone is somewhere else entirely.
+export const unsettle = (who) => { who.pose = null; };
+
 export function posePerson(who, action, t) {
+  who.act = action;
   const b = who.bones;
   rest(b);
   t += who.phase;
@@ -328,6 +364,7 @@ export function quirk(who, name, t) {
 }
 
 export function poseCreature(who, moving, t) {
+  who.act = moving ? "move" : "still";
   const b = who.bones;
   rest(b);
   t += who.phase;
@@ -352,6 +389,27 @@ export function poseCreature(who, moving, t) {
     b.head.rotation.z += 0.3 * S(t * 0.5);
     return;
   }
+  if (k === "doll") { // never moves a limb. Only the head, and only in jerks.
+    const tick = Math.floor(t * (moving ? 5 : 0.8)), r = (n) => S(tick * 12.9898 + n * 4.1);
+    b.head.rotation.set(0.1 * r(1), 0.5 * r(2), 0.42 * r(3));
+    b.hips.rotation.set(moving ? 0.13 : 0, 0, 0.03 * r(4));
+    b.hips.position.y += moving ? 0.03 : 0;
+    b.armL.rotation.set(moving ? -1.1 : -0.06, 0, 0); b.armR.rotation.set(moving ? -1.1 : -0.06, 0, 0);
+    return;
+  }
+  if (k === "roach") {
+    for (const [n, o] of [["arm", 0], ["mid", 2.1]]) for (const s of ["L", "R"]) {
+      const side = s === "L" ? 1 : -1, p = t * (moving ? 13 : 3) + o + (s === "L" ? 0 : Math.PI);
+      b[n + s].rotation.set((moving ? 0.35 : 0.12) * S(p), 0.15 * C(p) * side, 0);
+      b[(n === "arm" ? "fore" : "midf") + s].rotation.x = (moving ? 0.4 : 0.16) * S(p * 1.3);
+    }
+    b.feelL.rotation.set(0.22 * S(t * 3.1), 0.2 * S(t * 2.3), 0.18 * S(t * 4.7)); b.feelR.rotation.set(0.22 * S(t * 2.7 + 1), 0.2 * S(t * 3.3), 0.18 * S(t * 4.1 + 2));
+    b.legL.rotation.x = -0.45 * m * S(w); b.legR.rotation.x = 0.45 * m * S(w);
+    b.shinL.rotation.x = 0.5 * m * Math.max(0, C(w)); b.shinR.rotation.x = 0.5 * m * Math.max(0, -C(w));
+    b.hips.rotation.set(0.06 * m, 0.06 * m * S(w), 0.09 * m * S(w));
+    b.head.rotation.set(0.1 * S(t * 5), 0.25 * S(t * 1.7), 0.12 * S(t * 2.9));
+    return;
+  }
   // The rest walk on two legs, each badly.
   const drag = k === "hunch" ? 0.35 : k === "gurgle" ? 0.28 : 0.55;
   b.legL.rotation.x = -drag * m * S(w); b.legR.rotation.x = drag * m * S(w);
@@ -360,7 +418,23 @@ export function poseCreature(who, moving, t) {
   b.hips.rotation.z = 0.07 * m * S(w);
   if (b.chest) b.chest.rotation.set(0.03 * S(t * 2.2), -0.12 * m * S(w), 0.05 * S(t * 0.8));
   if (k === "hunch") { b.armL.rotation.x = 0.5 * m * S(w); b.armR.rotation.x = -0.5 * m * S(w); b.neck.rotation.z = 0.35 * S(t * 0.6); }
-  else if (k === "wendigo") {
+  else if (k === "scarecrow") { // still hanging from a pole that isn't there
+    b.hips.rotation.set(0.1 * m, 0.05 * S(t * 0.9), 0.1 * S(moving ? w * 0.5 : t * 0.8));
+    b.chest.rotation.set(0.06, 0, 0.1 * S(t * 1.1));
+    b.head.rotation.set(0.12, 0.25 * S(t * 0.6), 0.45 + 0.1 * S(t * 1.3));
+    b.armL.rotation.set(0, 0, -0.25 + 0.12 * S(t * 1.3)); b.armR.rotation.set(0, 0, 0.25 + 0.12 * S(t * 1.5));
+    b.foreL.rotation.z = -0.35 + 0.25 * S(w * 0.5 + 1); b.foreR.rotation.z = 0.35 + 0.25 * S(w * 0.5);
+  } else if (k === "spiny") {
+    b.chest.rotation.x = 0.2 + 0.05 * S(t * 2.6);
+    b.neck.rotation.set(-0.15, 0, 0.4 * S(t * 0.8)); b.head.rotation.set(-0.1 + snap, 0.3 * S(t * 1.9), snap);
+    b.armL.rotation.set(-0.5 + 0.35 * m * S(w), 0, 0.1); b.armR.rotation.set(-0.5 - 0.35 * m * S(w), 0, -0.1);
+    b.foreL.rotation.x = b.foreR.rotation.x = -0.45;
+  } else if (k === "reptile") {
+    b.hips.rotation.x = 0.16; b.chest.rotation.x += 0.12; b.neck.rotation.x = -0.18;
+    b.jaw.rotation.x = 0.12 + 0.24 * Math.max(0, S(t * (moving ? 6 : 1.4)));
+    b.tail1.rotation.y = 0.3 * S(w * 0.5); b.tail2.rotation.y = 0.35 * S(w * 0.5 - 0.8); b.tail3.rotation.y = 0.4 * S(w * 0.5 - 1.6);
+    b.armL.rotation.x = 0.4 * m * S(w) - 0.15; b.armR.rotation.x = -0.4 * m * S(w) - 0.15;
+  } else if (k === "wendigo") {
     b.armL.rotation.set(-0.25 + 0.3 * m * S(w), 0, 0.12); b.armR.rotation.set(-0.25 - 0.3 * m * S(w), 0, -0.12);
     b.foreL.rotation.x = b.foreR.rotation.x = -0.35 - 0.1 * S(t * 1.6);
   } else if (k === "gurgle") {
@@ -378,4 +452,5 @@ export function poseTurned(who, t) {
   const b = who.bones;
   b.head.rotation.set(0.35 + 0.06 * S(t), 0.1, 0.42 + 0.05 * S(t * 0.7));
   b.chest.rotation.z = 0.12;
+  who.act = "turned";
 }

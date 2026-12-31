@@ -5,7 +5,7 @@ import { Config } from "./config.js";
 import * as Rules from "./rules.js";
 import { loadCast, makeCreature, poseCreature, dispose } from "./cast.js";
 import { texturesReady } from "./kit.js";
-import { makeWorld } from "./world.js";
+import { makeWorld, CAMERAS } from "./world.js";
 import { makeVisitors } from "./visitors.js";
 import { makeView } from "./view.js";
 import { makeFire } from "./fire.js";
@@ -234,7 +234,7 @@ function finish(won, why, wait) { outcome = { won, why }; ending = now + wait; k
 
 function jump() {
   const h = visitors.hunter;
-  if (h) { const f = visitors.figures.get(h.id); if (f) f.root.visible = false; visitors.remove(h.id); }
+  if (h) { const f = visitors.figures.get(h.id); if (f) f.root.visible = false; visitors.remove(h.id); visitors.taken = h.id; }
   cam = "Cockpit"; body.dataset.view = cam; picked = null;
   scare = { who: makeCreature(h ? h.kind : "Lurker"), at: now };
   for (const h of scare.who.halos) h.scale.multiplyScalar(0.45);
@@ -410,10 +410,11 @@ function tick(dt) {
   glitch = Math.max(0, glitch - dt * 1.5);
 
   if (scare) {
-    const t = now - scare.at, w = scare.who, c = view.camera.position;
+    const t = now - scare.at, w = scare.who, [cx, cy] = CAMERAS.Cockpit.at;
     view.yaw = ease(view.yaw, Math.PI, 0.5); view.pitch = ease(view.pitch, 0, 0.5);
     const d = t < 0.4 ? 1.9 - 3.6 * t : 0.6 + 0.05 * Math.sin(now * 47);
-    w.root.position.set(c.x - d - w.eyeZ, c.y - w.eyeY - 0.06 + 0.03 * Math.sin(now * 53), 0.03 * Math.sin(now * 41));
+    w.root.position.set(cx - d - w.eyeZ - (w.creature === "reptile" ? 0.34 : 0), // room for the snout
+       cy - w.eyeY - 0.06 + 0.03 * Math.sin(now * 53), 0.03 * Math.sin(now * 41));
     w.root.rotation.set(0.03 * Math.sin(now * 27), Math.PI / 2 + 0.05 * Math.sin(now * 33), 0);
     poseCreature(w, true, now * 1.6);
     w.bones.hips.position.copy(w.bones.hips.userData.home); w.bones.hips.rotation.set(0, 0, 0);
@@ -512,6 +513,6 @@ async function boot() {
     lessons = [];
     setPaused(true);
   });
-  if (location.hash === "#debug") view.fixed = window.game = { get state() { return state; }, get now() { return now; }, begin: (l) => { begin(l); lessons = []; }, setCam, handle, tick, Rules, visitors, view, world, press: { doors: pressDoors, cabin: pressCabin, burn: pressBurn, move: pressMove }, pick: (id) => { picked = id; }, shoot: () => shoot(cam, null, 0), Sound, freeze: (p) => { held = p; }, get mode() { return mode; } };
+  if (location.hash === "#debug") view.fixed = window.game = { get state() { return state; }, get now() { return now; }, begin: (l) => { begin(l); lessons = []; }, setCam, handle, tick, Rules, visitors, view, world, press: { doors: pressDoors, cabin: pressCabin, burn: pressBurn, move: pressMove }, pick: (id) => { picked = id; }, shoot: () => shoot(cam, null, 0), Sound, freeze: (p) => { held = p; }, get mode() { return mode; }, get scare() { return scare && { age: now - scare.at, x: scare.who.root.position.x, kind: scare.who.creature }; } };
 }
 boot().catch((e) => { console.error(e); $("loading").hidden = false; $("loading").lastElementChild.textContent = "Couldn't load. Refresh to try again."; });

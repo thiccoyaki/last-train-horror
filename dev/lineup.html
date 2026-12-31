@@ -14,7 +14,7 @@ const rim=new THREE.DirectionalLight(0x88aaff,1.6);rim.position.set(-4,3,-5);s.a
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.MeshStandardMaterial({color:0x55585c}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s.add(fl);
 await Cast.loadCast();
 const row=q.get("row")||"monsters";const t=+(q.get("t")||0.7);const list=[];
-if(row==="monsters")for(const n of["Lurker","Hunch","Spider","Wendigo","Flesh","Gurgle","turned"]){const w=Cast.makeCreature(n);w.phase=0;n==="turned"?Cast.poseTurned(w,t):Cast.poseCreature(w,q.has("move"),t);list.push(w)}
+if(row==="monsters")for(const n of(q.get("who")||"Lurker,Hunch,Spider,Wendigo,Flesh,Gurgle,turned,Doll,Scarecrow,Spiny,Roach,Reptile").split(",")){const w=Cast.makeCreature(n);w.phase=0;n==="turned"?Cast.poseTurned(w,t):Cast.poseCreature(w,q.has("move"),t);list.push(w)}
 else{const od=[null,"Coat","Umbrella","Costume","Dance","Rock","Mutter",null,null,null];od.forEach((o,i)=>{const w=Cast.makePerson(i*7+3+(+q.get("seed")||0),{oddity:o,disguised:i===7});w.phase=i;Cast.posePerson(w,o==="Dance"?"dance":i===8?"walk":o==="Rock"||i===9?"sit":"idle",t);if(o)Cast.quirk(w,o,t);w.glow.forEach(g=>g.visible=true);list.push(w)})}
 const gap=row==="monsters"?1.45:1.1;
 list.forEach((w,i)=>{w.root.position.x=(i-(list.length-1)/2)*gap;w.root.rotation.y=+(q.get("turn")||-0.35);s.add(w.root)});

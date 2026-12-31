@@ -90,6 +90,11 @@ const VOICES = { // each monster's own noise as it comes down the hall
   spider: (t, v) => { for (let i = 0; i < 9; i++) hiss(t + i * rnd(0.05, 0.075), { from: rnd(2200, 3600), q: 9, peak: 0.3 * v, decay: 0.03, echo: 0.5 }); },
   wendigo: (t, v) => { note(t, { type: "triangle", from: 380, to: 760, wobble: 22, rate: 12, attack: 0.4, peak: 0.2 * v, decay: 0.9, echo: 1 }); note(t, { type: "sawtooth", from: 60, to: 44, attack: 0.2, peak: 0.24 * v, decay: 1, cut: 300 }); },
   flesh: (t, v) => { for (let i = 0; i < 4; i++) hiss(t + i * 0.17, { type: "lowpass", from: 900, to: 180, q: 6, peak: 0.36 * v, decay: 0.13, echo: 0.4 }); note(t, { type: "sawtooth", from: 150, to: 96, wobble: 10, rate: 31, attack: 0.1, peak: 0.12 * v, decay: 0.7, echo: 0.7, cut: 700 }); },
+  doll: (t, v) => { [1319, 1175, 1047, 1245].forEach((f, i) => note(t + i * 0.19, { type: "triangle", from: f, to: f * 0.985, peak: 0.13 * v, decay: 0.5, echo: 1 })); hiss(t, { from: 1500, to: 2600, q: 12, attack: 0.3, peak: 0.12 * v, decay: 0.5, echo: 0.5 }); },
+  scarecrow: (t, v) => { for (let i = 0; i < 5; i++) hiss(t + i * 0.13, { type: "highpass", from: rnd(2500, 5000), attack: 0.03, peak: 0.13 * v, decay: 0.12, echo: 0.4 }); note(t, { type: "sawtooth", from: 95, to: 128, wobble: 9, rate: 17, attack: 0.3, peak: 0.12 * v, decay: 0.6, echo: 0.7, cut: 800 }); },
+  spiny: (t, v) => { for (let i = 0; i < 12; i++) note(t + i * 0.045, { type: "square", from: rnd(1500, 2600), peak: 0.035 * v, decay: 0.03, echo: 0.6 }); hiss(t + 0.2, { from: 900, to: 2400, q: 4, attack: 0.35, peak: 0.2 * v, decay: 0.4, echo: 0.7 }); },
+  roach: (t, v) => { for (let i = 0; i < 16; i++) hiss(t + i * 0.04, { from: rnd(3800, 5600), q: 10, peak: 0.26 * v, decay: 0.02, echo: 0.3 }); note(t, { type: "sawtooth", from: 118, to: 142, wobble: 45, rate: 48, attack: 0.1, peak: 0.14 * v, decay: 0.6, echo: 0.5, cut: 1600 }); },
+  reptile: (t, v) => { note(t, { type: "sawtooth", from: 58, to: 41, wobble: 12, rate: 27, attack: 0.15, peak: 0.36 * v, decay: 1, echo: 0.7, cut: 420 }); hiss(t + 0.5, { type: "highpass", from: 2800, to: 1700, attack: 0.12, peak: 0.16 * v, decay: 0.6, echo: 0.6 }); },
   gurgle: (t, v) => { for (let i = 0; i < 11; i++) note(t + i * rnd(0.06, 0.1), { from: rnd(90, 170), to: rnd(200, 420), peak: 0.26 * v, decay: 0.07, echo: 0.5 }); },
 };
 const PLAY = {

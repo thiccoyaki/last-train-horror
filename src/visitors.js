@@ -40,7 +40,7 @@ export function makeVisitors(scene, world) {
     return who;
   }
 
-  v.begin = (difficulty) => { v.clear(); v.seed = Math.floor(Math.random() * 1e6); flash = Config.Difficulty[difficulty].flash; };
+  v.begin = (difficulty) => { v.clear(); v.taken = null; v.seed = Math.floor(Math.random() * 1e6); flash = Config.Difficulty[difficulty].flash; };
   v.clear = () => {
     for (const f of figures.values()) Cast.dispose(f);
     for (const l of leaving) Cast.dispose(l.who);
@@ -74,8 +74,8 @@ export function makeVisitors(scene, world) {
       if (moving && !who.rushing) v.growls.push({ kind: who.creature, near: at });
       who.rushing = moving;
     }
-    const z = mix(HALL.far, HALL.near + (who.creature === "spider" ? 0.45 : 0), at);
-    const lane = who.creature === "spider" ? 0 : p.id % 2 ? 0.36 : -0.36;
+    const z = mix(HALL.far, HALL.near + (who.creature === "spider" ? 0.45 : who.creature === "reptile" ? 0.35 : 0), at);
+    const lane = ["spider", "scarecrow", "roach"].includes(who.creature) ? 0 : p.id % 2 ? 0.36 : -0.36;
     place(who, lane, z, PI);
     if (who.creature) { Cast.poseCreature(who, moving, t); v.haunted.push(z); }
     else {
@@ -95,6 +95,7 @@ export function makeVisitors(scene, world) {
     const seat = SEATS[who.seat], cx = CARS[who.car], side = Math.sign(seat.z);
     const aisle = who.creature ? 0 : side * 0.28;
     const k = (t - who.since) / WALK_IN;
+    who.step = k < 1 ? "in" : "seat";
     if (k < 1) {
       const x = mix(who.fromX, cx + seat.x, k), z = mix(who.fromZ, aisle, Math.min(1, k * 2.2));
       place(who, x, z, Math.atan2(cx + seat.x - who.fromX, k < 0.4 ? aisle - who.fromZ : 0));
@@ -104,6 +105,7 @@ export function makeVisitors(scene, world) {
     if (who.zombie) { place(who, cx + seat.x, seat.z, side > 0 ? PI : 0); Cast.poseTurned(who, t); return; }
     if (who.creature) {
       if (hunt >= 0) { // coming for the cockpit
+        who.step = "hunt";
         const close = Math.min(1, hunt / (Config.Feeding.grace - 0.6));
         place(who, mix(1, 5.75 + 0.06 * Math.sin(t * 9), close), 0.05 * Math.sin(t * 3), PI / 2);
         Cast.poseCreature(who, close < 1 || Math.sin(t * 5) > 0.2, t);
@@ -143,6 +145,7 @@ export function makeVisitors(scene, world) {
     if (state.hunting) hunter = state.people.find((p) => p.car && p.monster) || state.people.find((p) => p.car && p.kind !== "Human");
     v.hunter = hunter;
     for (const p of state.people) {
+      if (p.id === v.taken) continue; // it's in the cockpit now
       let who = figures.get(p.id);
       if (!who && p.car === 0 && p.delay > 0) continue;
       if (!who) who = put(p, build(p));
@@ -160,9 +163,12 @@ export function makeVisitors(scene, world) {
         who.fromZ = boarding ? who.root.position.z : 0;
         if (boarding && p.car === 2) { who.fromX = CARS[2] + 5.6; who.fromZ = 0; }
         scene.add(who.root);
+        if (!boarding) Cast.unsettle(who);
       }
+      who.step = "";
       if (p.car === 0) onPlatform(who, p, t);
       else inCar(who, p, t, hunter === p ? state.hunt : -1);
+      Cast.settle(who, who.step, dt, p.car !== 0);
       // The disguised can't keep it up for long. Same rhythm for all of them.
       if (who.glow.length) { const lit = (t + p.id * 0.7) % flash < 0.8; for (const g of who.glow) g.visible = lit; }
       if (["Mutter", "Laugh", "Hum"].includes(p.oddity) && !p.turned && t > who.nextLine) {
@@ -178,12 +184,14 @@ export function makeVisitors(scene, world) {
       w.shownIn = 0;
       if (l.how === "gone") { // a monster backing off down the hall
         place(w, l.x, l.z + k * k * 5, k < 0.3 ? PI : 0);
-        Cast.poseCreature.call(null, w, true, t);
+        Cast.poseCreature(w, true, t);
+        Cast.settle(w, "gone", dt);
         v.haunted.push(w.root.position.z);
       } else if (l.how === "home") {
         w.root.visible = k > 0;
         place(w, l.x, l.z + k * 1.9, 0);
         Cast.posePerson(w, "walk", t * 1.35);
+        Cast.settle(w, "home", dt);
       } else if (w.creature) Cast.poseCreature(w, false, t);
       else Cast.posePerson(w, "idle", t);
       if (k > (l.how === "home" ? 11 : l.how === "gone" ? 2.4 : 5)) { Cast.dispose(w); leaving.splice(i, 1); }

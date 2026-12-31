@@ -46,12 +46,11 @@ export const Config = {
   Burn: { seconds: 3 }, // warning before it fires; press again to cancel
 
   Disguised: ["Glutton", "Starer", "Shifter", "Twitcher", "Carrier"],
-  // The Roblox version has eleven. These are the ones with a model here so far.
-  Monsters: ["Lurker", "Hunch", "Spider", "Wendigo", "Flesh", "Gurgle"],
+  Monsters: ["Lurker", "Doll", "Scarecrow", "Hunch", "Spider", "Wendigo", "Spiny", "Roach", "Flesh", "Reptile", "Gurgle"],
   Oddities: ["Mutter", "Laugh", "Hum", "Wall", "Dance", "Rock", "Coat", "Umbrella", "Costume"],
   // The first stop each creature can turn up at.
   Unlock: {
-    Lurker: 2, Twitcher: 2, Hunch: 3, Glutton: 3, Spider: 4, Starer: 4,
-    Wendigo: 5, Shifter: 6, Flesh: 7, Carrier: 7, Gurgle: 8,
+    Lurker: 2, Doll: 2, Twitcher: 2, Hunch: 3, Scarecrow: 3, Glutton: 3, Spider: 4, Starer: 4,
+    Wendigo: 5, Shifter: 6, Spiny: 6, Flesh: 7, Roach: 7, Carrier: 7, Reptile: 8, Gurgle: 8,
   },
 };

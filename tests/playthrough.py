@@ -31,7 +31,7 @@ with sync_playwright() as p:
             print(level, page.evaluate(BOT, [level, seed]))
             if out and seed == 0:
                 page.wait_for_timeout(300); page.screenshot(path=f"{out}/report_{level}.png")
-    for name in "click camera chime slide bolt radio good bad brake step clack fed transform knock arm burn blackout scream lurker hunch spider wendigo flesh gurgle".split():
+    for name in "click camera chime slide bolt radio good bad brake step clack fed transform knock arm burn blackout scream lurker hunch spider wendigo flesh gurgle doll scarecrow spiny roach reptile".split():
         page.evaluate("n => game.Sound.play(n)", name)
     b.close()
 print("errors:", bad or "none")
