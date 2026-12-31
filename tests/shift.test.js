@@ -1,4 +1,4 @@
-// The Roblox version's eleven tests, ported. Same seeds, so the win rates should match too.
+// The Roblox version's eleven tests, plus sprinters and stops with two creatures.
 import assert from "node:assert/strict";
 import { Config } from "../src/config.js";
 import * as Rules from "../src/rules.js";
@@ -99,18 +99,20 @@ test("with no one left to eat it comes for the cockpit; the door holds while pow
   Rules.setCockpit(s, false);
   assert(has(run(s, 1), "Lost") && s.phase === "Lost");
 });
-test("plans: first stop all human, nothing before its unlock, one creature a stop at most", () => {
+test("plans: first stop all human, nothing before its unlock, two creatures a stop at most, humans first", () => {
   for (let seed = 1; seed <= 200; seed++) {
     const plan = Rules.plan("Hard", seeded(seed));
     assert.equal(plan.length, Config.Shift.stops);
-    let creatures = 0;
+    let stops = 0;
     plan.forEach((queue, i) => {
       const here = queue.filter((q) => Rules.isCreature(q.kind));
-      creatures += here.length;
-      assert(here.length <= 1);
-      for (const q of here) assert(q === queue.at(-1) && i > 0 && Config.Unlock[q.kind] <= i + 1 && !q.oddity);
+      stops += here.length > 0;
+      assert(here.length <= (i + 1 >= Config.Shift.doublesFrom ? 2 : 1));
+      assert(queue.slice(-here.length || queue.length).every((q) => !here.length || Rules.isCreature(q.kind)));
+      for (const q of here) assert(!(q.runner && Config.Disguised.includes(q.kind)));
+      for (const q of here) assert(i > 0 && Config.Unlock[q.kind] <= i + 1 && !q.oddity);
     });
-    assert.equal(creatures, Config.Difficulty.Hard.creatures);
+    assert.equal(stops, Config.Difficulty.Hard.creatures);
   }
 });
 test("a creature never gets ahead of a human, doors open or shut", () => {
@@ -130,6 +132,29 @@ test("a creature never gets ahead of a human, doors open or shut", () => {
   }
 });
 
+test("a sprinter waits for the humans to board, then outruns everything, but doors still stop it", () => {
+  const s = Rules.create("Normal", seeded(4));
+  s.plan[0] = [{ kind: "Human" }, { kind: "Lurker", runner: true }];
+  do Rules.step(s, DT); while (s.phase !== "Stopped");
+  s.people[0].at = 0.6;
+  s.people[1].delay = 0;
+  s.people[1].at = 0.3;
+  let boarded = 0, ran = 0, reached = 0;
+  for (let i = 1; i < 200 && !reached; i++) for (const e of Rules.step(s, DT)) {
+    if (e.type === "Boarded" && e.id === 1) boarded = i;
+    if (e.type === "Sprint") ran = i;
+    if (e.type === "Boarded" && e.id === 2) reached = i;
+  }
+  assert(boarded && ran > boarded && reached > ran);
+  const gap = (reached - boarded) * DT;
+  assert(gap > 1.4 && gap < 2.4, "time to shut the doors behind the last human: " + gap);
+  const alone = at([]);
+  alone.people.push({ id: 9, kind: "Roach", car: 0, at: 0, delay: 0, runner: true, windup: 0.6, patience: 4, monster: true, eaten: 0, due: 99 });
+  run(alone, 2);
+  Rules.setDoors(alone, true);
+  assert(has(run(alone, 12), "GaveUp"));
+});
+
 // Simulated players: `sharp` never misreads anyone, `human` misses some and cleans up after.
 function play(style, difficulty, seed) {
   const random = seeded(seed + 500);
@@ -144,7 +169,7 @@ function play(style, difficulty, seed) {
       } else if (style === "sharp" || style === "human") {
         for (const p of s.people) {
           if (p.car !== 0 || p.kind === "Human") continue;
-          if (fooled[p.id] === undefined) fooled[p.id] = random() < (style === "sharp" ? 0 : p.monster ? 0.08 : 0.4);
+          if (fooled[p.id] === undefined) fooled[p.id] = random() < (style === "sharp" ? 0 : p.runner ? 0.2 : p.monster ? 0.08 : 0.4);
           if (!fooled[p.id] && p.at > 0.8) shut = true;
         }
       }

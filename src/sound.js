@@ -108,6 +108,7 @@ const PLAY = {
   bad: (t) => { note(t, { type: "sawtooth", from: 150, to: 92, peak: 0.16, decay: 0.4, cut: 700 }); },
   brake: (t) => { hiss(t, { from: 3100, to: 1500, q: 14, attack: 0.8, peak: 0.22, decay: 2.6, echo: 0.4 }); hiss(t + 3.2, { from: 2600, to: 700, q: 0.6, peak: 0.13, decay: 0.9 }); },
   step: (t) => hiss(t, { type: "lowpass", from: 850, to: 160, peak: 0.1, decay: 0.08, echo: 0.5 }),
+  run: (t) => { hiss(t, { type: "lowpass", from: 520, to: 80, q: 2, peak: 0.55, decay: 0.09, echo: 0.7 }); note(t, { from: 92, to: 46, peak: 0.3, decay: 0.09 }); },
   clack: (t) => { for (const d of [0, 0.1]) hiss(t + d, { type: "lowpass", from: 420, to: 100, q: 2, peak: 0.3, decay: 0.07 }); },
   fed: (t) => { note(t, { type: "sawtooth", from: 620, to: 330, wobble: 60, rate: 15, attack: 0.05, peak: 0.12, decay: 0.7, echo: 0.8, cut: 850 }); for (let i = 0; i < 5; i++) hiss(t + 0.5 + i * 0.13, { type: "lowpass", from: rnd(500, 1300), to: 120, q: 4, peak: 0.34, decay: 0.08, echo: 0.2 }); },
   transform: (t) => { for (let i = 0; i < 9; i++) hiss(t + i * rnd(0.07, 0.12), { from: rnd(700, 2400), q: 5, peak: 0.3, decay: 0.04, echo: 0.3 }); note(t, { type: "sawtooth", from: 180, to: 52, wobble: 30, rate: 19, attack: 0.2, peak: 0.25, decay: 1.4, cut: 700, echo: 0.6 }); },

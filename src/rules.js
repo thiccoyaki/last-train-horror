@@ -1,10 +1,9 @@
 // One shift on the last train, as plain logic: no three.js, no DOM, so it runs under node.
 // The game feeds in button presses and acts on the events that come back.
-// Ported from ShiftRules.luau. Dice are rolled in the same order, so the same seed plays out
-// the same way in both versions.
+// Ported from ShiftRules.luau, then given sprinting monsters and stops with two creatures.
 //
 // person: { id, kind, oddity, car (0 = platform, 1, 2), at (1 = at the doors), delay, patience,
-//           due, eaten, monster (visibly not human), turned (a Carrier's zombie), fate }
+//           runner, windup, sprinting, due, eaten, monster (visibly not human), turned (a Carrier's zombie), fate }
 
 import { Config } from "./config.js";
 
@@ -20,7 +19,7 @@ export const score = (s) => s.delivered - s.burned * Config.Difficulty[s.difficu
 // Lays out who waits where. The first stop is all human, so there is someone to protect and
 // a chance to learn what people look like.
 export function plan(difficulty, roll) {
-  const creatures = Config.Difficulty[difficulty].creatures;
+  const { creatures, double, runner } = Config.Difficulty[difficulty];
   // Which stops get a creature is dealt from a deck rather than rolled, so no shift is a freak one.
   const deck = [];
   for (let i = 1; i <= SHIFT.stops - 1; i++) deck[i] = i <= creatures;
@@ -43,8 +42,13 @@ export function plan(difficulty, roll) {
     for (let i = 1; i <= waiting; i++) {
       // Humans walk first. The creature is always the last one through.
       if (creature && i === waiting) {
-        const from = roll() < 0.5 ? Config.Disguised : Config.Monsters;
-        queue.push({ kind: pick(from.filter((k) => Config.Unlock[k] <= stop), roll) });
+        const many = stop >= SHIFT.doublesFrom && roll() < double ? 2 : 1;
+        for (let k = 0; k < many; k++) {
+          const from = roll() < 0.5 ? Config.Disguised : Config.Monsters;
+          const kind = pick(from.filter((c) => Config.Unlock[c] <= stop && !queue.some((q) => q.kind === c)), roll);
+          // Only monsters sprint. Something still pretending to be a person would give itself away.
+          queue.push({ kind, runner: from === Config.Monsters && stop >= SHIFT.runnersFrom && roll() < runner });
+        }
       } else {
         const oddity = roll() < SHIFT.weird ? pick(Config.Oddities, roll) : undefined;
         queue.push({ kind: "Human", oddity });
@@ -149,7 +153,9 @@ function arrive(s, events) {
   s.doors = 0;
   events.push({ type: "Arrived", stop: s.stop });
   const feed = Config.Difficulty[s.difficulty].feed;
-  s.plan[s.stop - 1].forEach((planned, i) => {
+  let delay = 0.8;
+  s.plan[s.stop - 1].forEach((planned, i, queue) => {
+    if (i) delay += queue[i - 1].kind === "Human" ? SHIFT.gap : SHIFT.together;
     const monster = Config.Monsters.includes(planned.kind);
     const [low, high] = SHIFT.patience;
     s.people.push({
@@ -158,7 +164,10 @@ function arrive(s, events) {
       oddity: planned.oddity,
       car: 0,
       at: 0,
-      delay: 0.8 + i * SHIFT.gap,
+      delay,
+      runner: !!planned.runner,
+      windup: SHIFT.windup,
+      sprinting: false,
       patience: low + s.roll() * (high - low),
       due: feed * (0.8 + s.roll() * 0.4) * (monster ? Config.Feeding.monster : 1),
       eaten: 0,
@@ -204,13 +213,20 @@ function walkers(s, dt, events) {
     // A creature never gets ahead of a human, even when the humans are stuck.
     let limit = 1;
     let stuck = false;
+    const behind = p.runner ? SHIFT.runnerBehind : SHIFT.behind;
     if (p.kind !== "Human") {
       for (const o of s.people)
-        if (o.car === 0 && o.kind === "Human") limit = Math.min(limit, o.at - SHIFT.behind);
-      stuck = limit < 1 && p.at >= limit && limit >= 1 - SHIFT.behind;
+        if (o.car === 0 && o.kind === "Human") limit = Math.min(limit, o.at - behind);
+      stuck = limit < 1 && p.at >= limit && limit >= 1 - behind;
     }
     if (p.delay > 0) p.delay -= dt;
-    else if (p.at < limit) p.at = Math.min(limit, p.at + SHIFT.walk * dt);
+    else if (p.runner && limit === 1 && p.at < 1 && !p.sprinting) {
+      p.windup -= dt;
+      if (p.windup <= 0) {
+        p.sprinting = true;
+        events.push({ type: "Sprint", id: p.id });
+      }
+    } else if (p.at < limit) p.at = Math.min(limit, p.at + (p.sprinting ? SHIFT.sprint : SHIFT.walk) * dt);
     if (stuck && !open) giveUp(p);
     else if (p.at >= 1) {
       if (open) {

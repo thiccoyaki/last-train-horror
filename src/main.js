@@ -41,7 +41,7 @@ let held = false; // tests only: they step time themselves
 const burn = { 1: 0, 2: 0 };
 const hurt = { 1: 0, 2: 0 }; // lights stutter where something has just eaten
 let burstAt = 0, burstEnd = 0; // interference near a monster comes in short bursts, with a clear picture between
-let lights = 1, glitch = 0, red = 0, danger = 0, knockAt = 0, stepAt = 0, clackAt = 0, speed = 0, signFor = 0, monitor = 0, monitorAt = 0;
+let lights = 1, glitch = 0, red = 0, danger = 0, knockAt = 0, stepAt = 0, runAt = 0, clackAt = 0, speed = 0, signFor = 0, monitor = 0, monitorAt = 0;
 
 const setMode = (m) => { mode = m; body.dataset.mode = m; };
 
@@ -204,6 +204,7 @@ function handle(events) {
     else if (e.type === "Departed") Sound.play("slide");
     else if (e.type === "Boarded") Sound.play("step");
     else if (e.type === "Refused") { visitors.remove(e.id, "left"); if (e.human) { say("You left someone on the platform.", "bad"); Sound.play("bad"); } }
+    else if (e.type === "Sprint") { const f = visitors.figures.get(e.id); Sound.play(f?.creature || "lurker", 1); glitch = Math.max(glitch, 0.35); say("It's running!", "bad", true); }
     else if (e.type === "GaveUp") { visitors.remove(e.id, "gone"); say("It gave up on the doors.", "good", true); Sound.play("good"); }
     else if (e.type === "Fed") {
       if (e.turned) { const v = Rules.find(state, e.victim); if (v) visitors.turn(v); } else visitors.remove(e.victim);
@@ -408,6 +409,7 @@ function tick(dt) {
   }
   if (speed > 3) { clackAt -= dt * speed; if (clackAt < 0) { clackAt = 26; Sound.play("clack"); } }
   if (s && s.phase === "Stopped" && now > stepAt && cam === "Platform" && s.people.some((p) => p.car === 0 && !p.monster && p.delay <= 0 && p.at < 1)) { stepAt = now + 0.43; Sound.play("step"); }
+  if (s && now > runAt && s.people.some((p) => p.sprinting && p.car === 0 && p.at < 1)) { runAt = now + 0.15; Sound.play("run"); }
   view.shake = Math.max(0, view.shake - dt * 1.6);
   glitch = Math.max(0, glitch - dt * 1.5);
 

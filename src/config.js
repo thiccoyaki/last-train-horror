@@ -9,11 +9,12 @@
 export const Config = {
   Difficulty: {
     // fires: how many times a car can be cleansed    quota: people needed at the last stop
-    // penalty: added to the quota per human burned   creatures: in a whole shift, never two at a stop
+    // penalty: added to the quota per human burned   creatures: stops with one, in a whole shift
+    // double: chance a second creature comes with it   runner: chance a monster is a sprinter
     // feed: seconds between meals                    flash: seconds between eye flashes
-    Normal: { fires: 4, quota: 7, penalty: 1, creatures: 5, feed: 40, flash: 3 },
-    Hard: { fires: 3, quota: 8, penalty: 2, creatures: 6, feed: 32, flash: 4.5 },
-    Nightmare: { fires: 2, quota: 8, penalty: 3, creatures: 7, feed: 26, flash: 6 },
+    Normal: { fires: 4, quota: 7, penalty: 1, creatures: 5, feed: 40, flash: 3, double: 0.3, runner: 0.4 },
+    Hard: { fires: 3, quota: 8, penalty: 2, creatures: 6, feed: 32, flash: 4.5, double: 0.4, runner: 0.55 },
+    Nightmare: { fires: 2, quota: 8, penalty: 3, creatures: 7, feed: 26, flash: 6, double: 0.5, runner: 0.7 },
   },
   Shift: {
     stops: 12,
@@ -22,6 +23,13 @@ export const Config = {
     pairs: 4, // stops where two people wait. Everywhere else it's one.
     gap: 5, // seconds between them
     behind: 0.14, // a creature stays this far behind the last human still on the platform
+    // Sprinters wait until every human is aboard, freeze for a moment, then run flat out.
+    sprint: 0.25, // share of the hallway, a second. Four seconds end to end
+    windup: 0.6,
+    runnerBehind: 0.3, // they hang back further, so there's still time to hit the doors
+    runnersFrom: 3, // first stop with a sprinter
+    doublesFrom: 5, // first stop with two creatures
+    together: 0.35, // seconds between two creatures
     walk: 0.068, // share of the walk down the hallway, a second
     seats: 8, // per car
     weird: 0.4, // share of humans who are odd

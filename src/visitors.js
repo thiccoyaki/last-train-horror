@@ -64,9 +64,11 @@ export function makeVisitors(scene, world) {
   v.turn = (p) => put(p, build(p));
   v.transform = (p) => put(p, build(p));
 
-  function onPlatform(who, p, t) {
+  function onPlatform(who, p, t, dt) {
     let at = Math.min(1, Math.max(0, p.at)), moving = p.at < 1;
-    if (who.creature) {
+    if (who.creature && p.sprinting) who.rushing = moving;
+    else if (who.creature) {
+      if (p.runner && p.windup < Config.Shift.windup) moving = false; // dead still, just before it runs
       // Monsters come in rushes: dead still, then suddenly closer. Never ahead of the rules.
       const steps = at * 9, rush = Math.min(1, Math.max(0, ((steps % 1) - 0.5) / 0.5));
       moving = moving && rush > 0;
@@ -74,10 +76,14 @@ export function makeVisitors(scene, world) {
       if (moving && !who.rushing) v.growls.push({ kind: who.creature, near: at });
       who.rushing = moving;
     }
+    if (who.creature) { // glide between the two ways of moving, and never get ahead of the rules
+      who.shown = who.shown === undefined ? at : Math.min(Math.max(0, p.at), who.shown + Math.max(0, at - who.shown) * Math.min(1, dt * 14));
+      at = who.shown;
+    }
     const z = mix(HALL.far, HALL.near + (who.creature === "spider" ? 0.45 : who.creature === "reptile" ? 0.35 : 0), at);
-    const lane = ["spider", "scarecrow", "roach"].includes(who.creature) ? 0 : p.id % 2 ? 0.36 : -0.36;
+    const lane = ["spider", "scarecrow", "roach"].includes(who.creature) && !v.crowded ? 0 : (p.id % 2 ? 1 : -1) * (who.creature && v.crowded ? 0.56 : 0.36);
     place(who, lane, z, PI);
-    if (who.creature) { Cast.poseCreature(who, moving, t); v.haunted.push(z); }
+    if (who.creature) { Cast.poseCreature(who, moving, t * (p.sprinting ? 1.7 : 1)); v.haunted.push(z); }
     else {
       Cast.posePerson(who, moving ? "walk" : p.oddity === "Dance" ? "dance" : "idle", t * (moving ? 1.35 : 1));
       if (p.oddity === "Wall" && !moving) who.root.rotation.y = 0;
@@ -141,6 +147,7 @@ export function makeVisitors(scene, world) {
     v.now = t;
     v.haunted.length = 0;
     v.growls.length = 0;
+    v.crowded = state.people.filter((p) => p.car === 0 && p.kind !== "Human").length > 1;
     let hunter = null;
     if (state.hunting) hunter = state.people.find((p) => p.car && p.monster) || state.people.find((p) => p.car && p.kind !== "Human");
     v.hunter = hunter;
@@ -166,7 +173,7 @@ export function makeVisitors(scene, world) {
         if (!boarding) Cast.unsettle(who);
       }
       who.step = "";
-      if (p.car === 0) onPlatform(who, p, t);
+      if (p.car === 0) onPlatform(who, p, t, dt);
       else inCar(who, p, t, hunter === p ? state.hunt : -1);
       Cast.settle(who, who.step, dt, p.car !== 0);
       // The disguised can't keep it up for long. Same rhythm for all of them.
