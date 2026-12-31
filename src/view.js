@@ -24,7 +24,7 @@ export function makeView(canvas, stage) {
         p = .5 + c * (1. + cctv * .07 * dot(c, c));
         float row = floor(p.y * 90.), g = glitch * cctv;
         float jump = step(1. - g * .4, h(vec2(row, floor(time * 17.))));
-        p.x += jump * (h(vec2(row, time)) - .5) * .12 * g + cctv * .0007 * sin(p.y * 40. + time * 3.);
+        p.x += jump * (h(vec2(row, time)) - .5) * .07 * g + cctv * .0007 * sin(p.y * 40. + time * 3.);
         float split = .0006 + .0013 * cctv + .01 * g * jump;
         vec3 col = vec3(texture2D(map, p + vec2(split, 0)).r, texture2D(map, p).g, texture2D(map, p - vec2(split, 0)).b) + glow(p);
         col = aces(col * 1.35);

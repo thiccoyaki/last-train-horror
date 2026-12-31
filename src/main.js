@@ -40,6 +40,7 @@ let paused = false;
 let held = false; // tests only: they step time themselves
 const burn = { 1: 0, 2: 0 };
 const hurt = { 1: 0, 2: 0 }; // lights stutter where something has just eaten
+let burstAt = 0, burstEnd = 0; // interference near a monster comes in short bursts, with a clear picture between
 let lights = 1, glitch = 0, red = 0, danger = 0, knockAt = 0, stepAt = 0, clackAt = 0, speed = 0, signFor = 0, monitor = 0, monitorAt = 0;
 
 const setMode = (m) => { mode = m; body.dataset.mode = m; };
@@ -64,7 +65,7 @@ function runMessages() {
 // Buttons ----------------------------------------------------------------------------------------
 function setCam(to) {
   if (mode !== "play" || scare) return;
-  if (cam !== to) { Sound.play(to === "Cockpit" ? "click" : "camera"); glitch = Math.max(glitch, 0.7); }
+  if (cam !== to) { Sound.play(to === "Cockpit" ? "click" : "camera"); glitch = Math.max(glitch, 0.4); }
   cam = to;
   picked = null; armed = 0;
   body.dataset.view = to;
@@ -173,6 +174,7 @@ function begin(level) {
   visitors.begin(level);
   lessons = seen("last-train-taught") ? [] : [...first];
   queue.length = 0; sayUntil = 0; $("say").className = "";
+  burstAt = burstEnd = 0;
   ending = 0; outcome = null; danger = red = glitch = 0; signFor = 1; lights = 1;
   burn[1] = burn[2] = hurt[1] = hurt[2] = 0;
   world.setSign(STATIONS[0], MOODS[0]);
@@ -470,11 +472,13 @@ function frame(ms) {
     if (lights > 0.3) shoot(world.screens[monitor].view, world.screens[monitor].target, sweep);
   }
   for (const m of world.screens) { m.mesh.material.uniforms.time.value = now; m.mesh.material.uniforms.dead.value = 1 - lights; }
+  if (now > burstAt) { burstEnd = now + 0.12 + Math.random() * 0.2; burstAt = now + 2.2 + Math.random() * 3.5 - danger * 1.2; }
+  const buzz = danger * (now < burstEnd ? 0.4 : 0.03);
   const u = view.post;
   u.time.value = now % 100;
   u.cctv.value = cam === "Cockpit" ? 0.12 : 1;
   u.dead.value = state && cam !== "Cockpit" ? clamp(1 - lights) * 0.93 : 0;
-  u.glitch.value = calm ? glitch * 0.3 : Math.max(glitch, danger * (cam === "Cockpit" ? 0 : 0.35));
+  u.glitch.value = calm ? glitch * 0.3 : Math.max(glitch, cam === "Cockpit" ? 0 : buzz);
   u.red.value = red;
   u.fade.value = scare && now - scare.at > 1.75 ? 1 : 0;
   shoot(cam, null, sweep);
