@@ -60,9 +60,9 @@ with tempfile.TemporaryDirectory() as t:
         else:
             run("-i", a, "-af", "highpass=f=28" + ("" if kind == "loop" else ",afade=t=in:d=0.004"), b)
         mean, peak = mean_loud(b)
-        gain = min(LOUD[kind] - mean, 14)
+        gain = min(LOUD[kind] - mean, 24)
         fmt = ["-c:a", "libmp3lame", "-b:a", "48k" if kind in ("dispatcher", "pax") else "72k", "-ar", 24000 if kind == "dispatcher" else 32000]
-        run("-i", b, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.89:level=disabled", "-ac", 1, *fmt, out)
+        run("-i", b, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.8:level=disabled", "-ac", 1, *fmt, out)
         rows.append({"name": c["id"], "loop": bool(c.get("loop")), "mp3": base64.b64encode(out.read_bytes()).decode()})
 dest = ROOT / "assets" / "audio.json"
 dest.write_text("[\n" + ",\n".join(json.dumps(r) for r in rows) + "\n]\n")

@@ -187,10 +187,12 @@ function clip(name, out, { rate = 1, echo = 0 } = {}) {
 }
 const live = () => ctx && !muted && ctx.state === "running";
 
+// Recordings are all packed equally loud, so everyday sounds are turned down here to leave room for the scary ones.
+const TRIM = { camera: 0.22, step: 0.3, run: 0.75, chime: 0.35, slide: 0.5, bolt: 0.7, brake: 0.3, arm: 0.35, fed: 0.75, transform: 0.8, knock: 0.75, scream: 1.35 };
 // Effects. `at` is what place() returned; leave it out for something right here.
 export function play(name, at = NEAR) {
   if (!live()) return;
-  const out = channel("world", at), rate = ["step", "run", "slide", "knock", "camera"].includes(name) ? rnd(0.93, 1.07) : 1;
+  const out = channel("world", clips[name] ? { ...at, gain: at.gain * (TRIM[name] ?? 1) } : at), rate = ["step", "run", "slide", "knock", "camera"].includes(name) ? rnd(0.93, 1.07) : 1;
   if (clip(name, out, { rate, echo: ["knock", "blackout"].includes(name) ? 0.3 : 0 })) return;
   const old = dest;
   dest = out;
@@ -244,7 +246,7 @@ export function hush(seconds) {
 // Passengers: about a tenth as loud as the dispatcher, and only on the camera that can see them.
 export function passenger(id, at) {
   if (!live() || at.cut < 2000) return 0;
-  return clip(id, channel("people", { gain: 0.13 * at.gain, cut: Math.min(at.cut, 5200) }), { rate: rnd(0.96, 1.05) });
+  return clip(id, channel("people", { gain: 0.2 * at.gain, cut: Math.min(at.cut, 5200) }), { rate: rnd(0.96, 1.05) });
 }
 
 export async function loadClips() {
