@@ -1,0 +1,735 @@
+[
+ {
+  "id": "d_start_Normal",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Four fires tonight, conductor. Get seven people to the last stop."
+ },
+ {
+  "id": "d_start_Hard",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Three fires tonight, conductor. I need eight people at the last stop."
+ },
+ {
+  "id": "d_start_Nightmare",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Two fires. Eight people. I'm sorry it had to be you tonight."
+ },
+ {
+  "id": "d_terminal",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "That's the last stop. Everybody off."
+ },
+ {
+  "id": "d_sprint",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "urgent",
+  "text": "It's running! Doors, now!"
+ },
+ {
+  "id": "d_blackout",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "urgent",
+  "text": "You've lost power. Every door just opened."
+ },
+ {
+  "id": "d_power",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Power's back."
+ },
+ {
+  "id": "d_burn",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Shut your cockpit. Anything in the other car will run for you."
+ },
+ {
+  "id": "d_rush",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "urgent",
+  "text": "It's coming for you! Shut your door!"
+ },
+ {
+  "id": "d_hunting",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "urgent",
+  "text": "There's nobody left back there. It's coming to the cockpit. Shut your door!"
+ },
+ {
+  "id": "d_transform",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Something back there just stopped pretending."
+ },
+ {
+  "id": "d_left",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "You left someone on the platform."
+ },
+ {
+  "id": "d_fed",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "I heard screaming. Check your cars."
+ },
+ {
+  "id": "d_won",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "That's enough of them. Go home, conductor."
+ },
+ {
+  "id": "d_lost",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "That's not enough of them. We'll find somebody else for tomorrow."
+ },
+ {
+  "id": "d_eaten",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Conductor? ... Conductor, come in."
+ },
+ {
+  "id": "d_radio_Lurker",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Something black is crouching at the next stop. It isn't a bag."
+ },
+ {
+  "id": "d_radio_Hunch",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Caller says it walks bent over. Says it saw him."
+ },
+ {
+  "id": "d_radio_Spider",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "It's got a skull and far too many legs. Doors, please."
+ },
+ {
+  "id": "d_radio_Wendigo",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Antlers. On the platform. Shut the doors."
+ },
+ {
+  "id": "d_radio_Flesh",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Next one's got no skin. He's asking for the train."
+ },
+ {
+  "id": "d_radio_Gurgle",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "If you hear gargling up ahead, keep those doors shut."
+ },
+ {
+  "id": "d_radio_Doll",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "There's a little girl on her own up ahead. Don't."
+ },
+ {
+  "id": "d_radio_Scarecrow",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "A scarecrow's been left at the next stop. It wasn't there an hour ago."
+ },
+ {
+  "id": "d_radio_Spiny",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Cleaner found spines in the tiles at the next one."
+ },
+ {
+  "id": "d_radio_Roach",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "It came out of the drains ahead. It's as tall as a man."
+ },
+ {
+  "id": "d_radio_Reptile",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Claw marks all the way down the next hallway."
+ },
+ {
+  "id": "d_radio_Glutton",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Passengers went missing on the earlier train. One man looked very full."
+ },
+ {
+  "id": "d_radio_Starer",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "If one of them won't stop looking at your camera, look back."
+ },
+ {
+  "id": "d_radio_Shifter",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Witness gave us three descriptions of the same person."
+ },
+ {
+  "id": "d_radio_Twitcher",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Someone ahead keeps jerking about. Check the eyes."
+ },
+ {
+  "id": "d_radio_Carrier",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Earlier train arrived full. Nobody aboard was alive. Count carefully."
+ },
+ {
+  "id": "d_radio_Mutter",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Somebody ahead is talking to themselves. Probably harmless."
+ },
+ {
+  "id": "d_radio_Laugh",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Reports of laughing on the next platform. Could be nothing."
+ },
+ {
+  "id": "d_radio_Hum",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "You'll hear humming at the next one. Long night for everybody."
+ },
+ {
+  "id": "d_radio_Wall",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "One up ahead won't turn round. Some people are shy."
+ },
+ {
+  "id": "d_radio_Dance",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "There's dancing on the next platform. Don't ask me."
+ },
+ {
+  "id": "d_radio_Rock",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Somebody ahead can't sit still. Nerves, maybe."
+ },
+ {
+  "id": "d_radio_Coat",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Man in a winter coat ahead. In this heat."
+ },
+ {
+  "id": "d_radio_Umbrella",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Open umbrella, indoors, next stop. Takes all sorts."
+ },
+ {
+  "id": "d_radio_Costume",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Fancy dress party let out near the next stop."
+ },
+ {
+  "id": "d_lesson1",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "First stop coming up. Watch the platform camera."
+ },
+ {
+  "id": "d_lesson2",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Let people in. If it isn't people, shut the doors."
+ },
+ {
+  "id": "d_lesson3",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Shut doors drain your power, so don't hold them all night."
+ },
+ {
+  "id": "d_lesson4",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Something eats aboard? Move people out, then burn that car."
+ },
+ {
+  "id": "d_lesson5",
+  "type": "tts",
+  "voice": "dispatcher",
+  "style": "tired",
+  "text": "Shut your cockpit before you burn. Fire makes the rest of them run."
+ },
+ {
+  "id": "pax_Mutter_0",
+  "type": "tts",
+  "voice": "oldman",
+  "style": "mumble",
+  "text": "...fourteen, fifteen, fourteen..."
+ },
+ {
+  "id": "pax_Mutter_1",
+  "type": "tts",
+  "voice": "oldman",
+  "style": "mumble",
+  "text": "she said Tuesday"
+ },
+ {
+  "id": "pax_Mutter_2",
+  "type": "tts",
+  "voice": "oldman",
+  "style": "mumble",
+  "text": "not my coat"
+ },
+ {
+  "id": "pax_Mutter_3",
+  "type": "tts",
+  "voice": "oldman",
+  "style": "mumble",
+  "text": "did I lock it"
+ },
+ {
+  "id": "pax_Board_0",
+  "type": "tts",
+  "voice": "man",
+  "style": "plain",
+  "text": "Evening."
+ },
+ {
+  "id": "pax_Board_1",
+  "type": "tts",
+  "voice": "woman",
+  "style": "plain",
+  "text": "Is this the last one?"
+ },
+ {
+  "id": "pax_Board_2",
+  "type": "tts",
+  "voice": "oldman",
+  "style": "plain",
+  "text": "Long night."
+ },
+ {
+  "id": "pax_Board_3",
+  "type": "tts",
+  "voice": "girlish",
+  "style": "plain",
+  "text": "I thought I'd missed it."
+ },
+ {
+  "id": "pax_Board_4",
+  "type": "tts",
+  "voice": "man",
+  "style": "plain",
+  "text": "Did you hear that, back there?"
+ },
+ {
+  "id": "pax_Board_5",
+  "type": "tts",
+  "voice": "woman",
+  "style": "plain",
+  "text": "Don't stop for anyone else."
+ },
+ {
+  "id": "pax_Board_6",
+  "type": "tts",
+  "voice": "oldman",
+  "style": "plain",
+  "text": "It's cold down there."
+ },
+ {
+  "id": "pax_Board_7",
+  "type": "tts",
+  "voice": "girlish",
+  "style": "plain",
+  "text": "Are you the only one working?"
+ },
+ {
+  "id": "lurker_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. wet deep throaty growl from something crouching, with clicking teeth"
+ },
+ {
+  "id": "lurker_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. wet deep throaty growl from something crouching, with clicking teeth, closer and more agitated"
+ },
+ {
+  "id": "lurker_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. vicious guttural shriek with gnashing teeth"
+ },
+ {
+  "id": "doll_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. broken antique music box playing three slow detuned notes over the scrape of porcelain sliding on tile"
+ },
+ {
+  "id": "doll_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. broken antique music box playing three slow detuned notes over the scrape of porcelain sliding on tile, closer and more agitated"
+ },
+ {
+  "id": "doll_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. high glassy porcelain screech, like a child's giggle played backwards and distorted"
+ },
+ {
+  "id": "scarecrow_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. dry straw rustling, creaking wood and a muffled moan through sackcloth"
+ },
+ {
+  "id": "scarecrow_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. dry straw rustling, creaking wood and a muffled moan through sackcloth, closer and more agitated"
+ },
+ {
+  "id": "scarecrow_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. hoarse ragged scream muffled by sackcloth, straw thrashing"
+ },
+ {
+  "id": "hunch_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. pained croaking wheeze with bones popping one by one"
+ },
+ {
+  "id": "hunch_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. pained croaking wheeze with bones popping one by one, closer and more agitated"
+ },
+ {
+  "id": "hunch_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. long hoarse death-rattle scream"
+ },
+ {
+  "id": "spider_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. many hard sharp legs tapping fast over tile with a wet chitter"
+ },
+ {
+  "id": "spider_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. many hard sharp legs tapping fast over tile with a wet chitter, closer and more agitated"
+ },
+ {
+  "id": "spider_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. piercing chittering screech, legs skittering"
+ },
+ {
+  "id": "wendigo_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. haunting hollow elk bugle bending into a low human moan"
+ },
+ {
+  "id": "wendigo_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. haunting hollow elk bugle bending into a low human moan, closer and more agitated"
+ },
+ {
+  "id": "wendigo_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. distorted stag scream mixed with a roaring human voice"
+ },
+ {
+  "id": "spiny_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. quills rattling like a rattlesnake with a slow hissing inhale"
+ },
+ {
+  "id": "spiny_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. quills rattling like a rattlesnake with a slow hissing inhale, closer and more agitated"
+ },
+ {
+  "id": "spiny_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. sharp hissing shriek, quills rattling violently"
+ },
+ {
+  "id": "roach_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. giant cockroach, dense chitinous clicking and dry wing flutter"
+ },
+ {
+  "id": "roach_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. giant cockroach, dense chitinous clicking and dry wing flutter, closer and more agitated"
+ },
+ {
+  "id": "roach_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. loud insect hiss and frantic buzzing wings"
+ },
+ {
+  "id": "flesh_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. wet raw flesh squelching with ragged pained breathing"
+ },
+ {
+  "id": "flesh_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. wet raw flesh squelching with ragged pained breathing, closer and more agitated"
+ },
+ {
+  "id": "flesh_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. agonised raw-throated human scream"
+ },
+ {
+  "id": "reptile_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. deep rumbling crocodile bellow and slow hiss"
+ },
+ {
+  "id": "reptile_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. deep rumbling crocodile bellow and slow hiss, closer and more agitated"
+ },
+ {
+  "id": "reptile_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. explosive crocodile roar with jaws snapping"
+ },
+ {
+  "id": "gurgle_1",
+  "type": "sfx",
+  "seconds": 3,
+  "text": "Horror game creature sound echoing down a long tiled subway corridor, no music, no speech. drowned wet gurgling, water bubbling in a huge throat"
+ },
+ {
+  "id": "gurgle_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. drowned wet gurgling, water bubbling in a huge throat, closer and more agitated"
+ },
+ {
+  "id": "gurgle_attack",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. enormous wet gurgling roar"
+ },
+ {
+  "id": "scream",
+  "type": "sfx",
+  "seconds": 2.2,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. sudden loud jumpscare: monstrous layered scream right in the face, instant attack"
+ },
+ {
+  "id": "knock",
+  "type": "sfx",
+  "seconds": 1.2,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. three huge desperate bangs of fists on a heavy steel door from the other side"
+ },
+ {
+  "id": "fed",
+  "type": "sfx",
+  "seconds": 2.6,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. a person's cut-off scream heard through a train wall, then wet tearing and crunching"
+ },
+ {
+  "id": "transform",
+  "type": "sfx",
+  "seconds": 2.6,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. human body violently transforming, bones cracking, skin tearing, a voice dropping into a growl"
+ },
+ {
+  "id": "burn",
+  "type": "sfx",
+  "seconds": 3.2,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. flamethrowers igniting inside a metal train car, a huge whoosh and roaring fire"
+ },
+ {
+  "id": "slide",
+  "type": "sfx",
+  "seconds": 1.4,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. old subway train doors sliding and thudding, pneumatic hiss"
+ },
+ {
+  "id": "bolt",
+  "type": "sfx",
+  "seconds": 0.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. heavy steel door slammed and bolted"
+ },
+ {
+  "id": "chime",
+  "type": "sfx",
+  "seconds": 1.8,
+  "text": "Old subway station two-tone arrival chime from a worn-out speaker, no speech"
+ },
+ {
+  "id": "brake",
+  "type": "sfx",
+  "seconds": 4,
+  "text": "Old subway train braking into a station, steel wheels squealing, heard from inside the cab, no music"
+ },
+ {
+  "id": "blackout",
+  "type": "sfx",
+  "seconds": 2,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. electrical breaker blowing and all machinery powering down"
+ },
+ {
+  "id": "run",
+  "type": "sfx",
+  "seconds": 0.6,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. two very fast heavy bare footsteps slapping on tile, with echo"
+ },
+ {
+  "id": "step",
+  "type": "sfx",
+  "seconds": 0.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. one shoe footstep on a tiled subway floor, quiet echo"
+ },
+ {
+  "id": "camera",
+  "type": "sfx",
+  "seconds": 0.5,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. old CCTV monitor switching channel, short static click"
+ },
+ {
+  "id": "arm",
+  "type": "sfx",
+  "seconds": 2.8,
+  "text": "Isolated close-up horror game sound effect, no music, no speech. industrial warning buzzer pulsing with gas hissing"
+ },
+ {
+  "id": "laugh_1",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "One tired woman laughing quietly to herself on a train, no other people, no music"
+ },
+ {
+  "id": "laugh_2",
+  "type": "sfx",
+  "seconds": 2.5,
+  "text": "One old man giggling nervously to himself, no other people, no music"
+ },
+ {
+  "id": "hum_1",
+  "type": "sfx",
+  "seconds": 4,
+  "text": "One woman quietly humming an aimless tune to herself on a train, no words, no instruments"
+ },
+ {
+  "id": "hum_2",
+  "type": "sfx",
+  "seconds": 4,
+  "text": "One man quietly humming low and tunelessly, no words, no instruments"
+ },
+ {
+  "id": "loop_train",
+  "type": "sfx",
+  "seconds": 10,
+  "text": "Inside an old subway train running through a tunnel, steady rumble and rail clatter, seamless loop, no voices",
+  "loop": true
+ },
+ {
+  "id": "loop_hall",
+  "type": "sfx",
+  "seconds": 10,
+  "text": "Empty underground subway station at night, faint electrical hum, distant drips and air, seamless loop, no voices",
+  "loop": true
+ },
+ {
+  "id": "loop_dread",
+  "type": "sfx",
+  "seconds": 10,
+  "text": "Very low dark horror drone with slow breathing texture, seamless loop, no melody",
+  "loop": true
+ }
+]

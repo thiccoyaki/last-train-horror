@@ -13,7 +13,7 @@ export function makeVisitors(scene, world) {
   const figures = new Map();
   const leaving = []; // people on their way out who the rules have already forgotten
   let flash = 3;
-  const v = { figures, haunted: [], growls: [] };
+  const v = { figures, haunted: [], growls: [], spoke: [] };
 
   const place = (who, x, z, face) => { who.root.position.set(x, who.lift || 0, z); who.root.rotation.y = face; };
   const free = (car) => {
@@ -160,6 +160,7 @@ export function makeVisitors(scene, world) {
     v.now = t;
     v.haunted.length = 0;
     v.growls.length = 0;
+    v.spoke.length = 0;
     v.crowded = state.people.filter((p) => p.car === 0 && p.kind !== "Human").length > 1;
     let hunter = null;
     if (state.hunting) hunter = state.people.find((p) => p.car && p.monster) || state.people.find((p) => p.car && p.kind !== "Human");
@@ -194,8 +195,10 @@ export function makeVisitors(scene, world) {
         for (const g of who.glow) g.visible = lit; }
       if (["Mutter", "Laugh", "Hum"].includes(p.oddity) && !p.turned && t > who.nextLine) {
         who.line = who.line ? "" : speak(p.oddity);
+        if (who.line) v.spoke.push(p.id);
         who.nextLine = t + 2 + Math.random() * 2;
       }
+      else if (who.line && t > who.nextLine && !p.oddity) who.line = "";
       who.shownIn = hunter === p ? 1 : p.car;
     }
     for (let i = leaving.length - 1; i >= 0; i--) {

@@ -2,7 +2,7 @@
 
 First-person horror in the browser. You're the conductor of the last train of the night: watch the
 cameras, work the doors, move people between cars, and burn a car when something aboard isn't human.
-A port of the Roblox version ([steal-from-floor-13](https://github.com/thiccoyaki/steal-from-floor-13)).
+A port of the Roblox version.
 
 **The rule everything rests on: people can act wrong, creatures are wrong.**
 
@@ -13,7 +13,13 @@ npm start      # http://localhost:5188  (any static server works, there is no bu
 npm test       # the 14 rule tests, with simulated players
 ```
 
-Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move the picked passenger, `P` pause.
+Keys: `1`-`4` cameras, front of the train to back and then the platform, `D` doors, `C` cockpit door, `F` fire (twice), `M` move the picked passenger, `P` pause.
+
+Controller: A doors, B cockpit, X burn, Y move, bumpers change camera, sticks look around.
+
+## Put it online
+
+It's plain files, so GitHub Pages serves it as is: Settings, Pages, deploy from branch `main`, folder `/ (root)`.
 
 ## Where things are
 
@@ -27,7 +33,10 @@ Keys: `1`-`4` cameras, `D` doors, `C` cockpit door, `F` fire (twice), `M` move t
 | `settle()` in `src/cast.js` | Blends every pose into the next. Call it after posing and placing someone |
 | `src/world.js` | Train, cockpit, station, tunnel, city, lights, camera positions |
 | `src/view.js` | Rendering and the CCTV look. Lowers resolution by itself on slow devices |
-| `src/sound.js` | Every sound, synthesised. No audio files |
+| `src/sound.js` | Every sound: placement, volumes, radio. Uses recorded clips from `assets/audio.json`, and synthesises any that are missing |
+| `src/voices.js` | Everything the dispatcher and passengers say |
+| `src/settings.js` | Player settings, menus, controller |
+| `tools/MAKE AUDIO.bat` | Makes the recorded clips with ElevenLabs. Then `tools/process_audio.py <raw folder>` packs them |
 | `tools/make_models.py` | Every character, sculpted in code and exported as rigged `.glb` |
 | `tools/pack_models.py` | Packs the `.glb` files into the one file the game loads |
 | `tools/make_textures.py` | Every texture |

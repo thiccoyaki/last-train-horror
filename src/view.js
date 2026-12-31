@@ -78,7 +78,7 @@ export function makeView(canvas, stage) {
     camera.fov = Math.min(88, Math.max(c.fov, (Math.atan(wide / aspect) * 360) / Math.PI));
     camera.updateProjectionMatrix();
     camera.position.set(...c.at);
-    const s = v.shake * 0.05 + sway * 0.0012;
+    const s = (Math.min(1, v.shake) ** 2 * 0.055 + sway * 0.0012) * (v.strength ?? 1);
     camera.position.y += s * Math.sin(t * 37); camera.position.z += s * Math.sin(t * 29 + 1);
     if (view === "Cockpit") look.set(c.at[0] + Math.cos(v.yaw) * Math.cos(v.pitch), c.at[1] + Math.sin(v.pitch), c.at[2] + Math.sin(v.yaw) * Math.cos(v.pitch));
     else look.set(...c.to);

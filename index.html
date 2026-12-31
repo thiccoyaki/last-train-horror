@@ -40,10 +40,24 @@
       <button type="button" data-level="Nightmare" disabled><b>Nightmare</b><span>Bring 8 home</span><span>2 fires</span></button>
     </div>
     <p id="loading"><i></i><span>Loading</span></p>
-    <p class="small">Headphones help. Contains a jumpscare and flashing lights.</p>
+    <p class="small">Headphones help. Contains a jumpscare and flashing lights. <button type="button" class="link" data-open="settings">Settings</button></p>
   </section>
 
-  <section id="paused" class="sheet" hidden><h2>Paused</h2><button type="button" id="resume">Back to work</button><button type="button" id="quit" class="quiet">End shift</button></section>
+  <section id="paused" class="sheet panel" role="dialog" aria-label="Paused" hidden><h2>Paused</h2><button type="button" id="resume">Back to work</button><button type="button" data-open="settings">Settings</button><button type="button" id="quit" class="quiet">End shift</button></section>
+
+  <section id="settings" class="sheet panel" role="dialog" aria-label="Settings" hidden>
+    <h2>Settings</h2>
+    <div class="rows">
+      <label for="set-radio"><span>Dispatcher</span><input type="range" id="set-radio" min="0" max="100" step="5"></label>
+      <label for="set-world"><span>Monsters and doors</span><input type="range" id="set-world" min="0" max="100" step="5"></label>
+      <label for="set-people"><span>Passengers</span><input type="range" id="set-people" min="0" max="100" step="5"></label>
+      <label for="set-beds"><span>Train and atmosphere</span><input type="range" id="set-beds" min="0" max="100" step="5"></label>
+      <label for="set-shake"><span>Camera shake</span><input type="range" id="set-shake" min="0" max="100" step="10"></label>
+      <label for="set-size"><span>Text size</span><input type="range" id="set-size" min="100" max="150" step="10"></label>
+      <label for="set-flash" class="tick"><span>Reduce flashing and glitches</span><input type="checkbox" id="set-flash"></label>
+    </div>
+    <button type="button" id="settings-done">Done</button>
+  </section>
 
   <section id="report" hidden>
     <div class="paper">
@@ -58,16 +72,16 @@
 </main>
 
 <aside id="desk">
-  <div id="views" role="tablist">
-    <button type="button" role="tab" data-view="Cockpit">Cockpit</button>
-    <button type="button" role="tab" data-view="Platform">Platform</button>
-    <button type="button" role="tab" data-view="Car1">Car 1<sup></sup></button>
-    <button type="button" role="tab" data-view="Car2">Car 2<sup></sup></button>
+  <div id="views" role="tablist" aria-label="Cameras">
+    <button type="button" role="tab" data-view="Cockpit" class="nose"><span>Cockpit</span><kbd>1</kbd></button>
+    <button type="button" role="tab" data-view="Car1" class="car"><span>Car 1</span><i class="seats"></i><kbd>2</kbd></button>
+    <button type="button" role="tab" data-view="Car2" class="car"><span>Car 2</span><i class="seats"></i><kbd>3</kbd></button>
+    <button type="button" role="tab" data-view="Platform" class="side"><span>Platform</span><em>!</em><kbd>4</kbd></button>
   </div>
   <div id="acts">
-    <button type="button" id="doors"><b>Shut doors</b><small>train doors</small></button>
-    <button type="button" id="cabin"><b>Shut cockpit</b><small>your door</small></button>
-    <button type="button" id="burn"><b>Burn car</b><small>pick a car camera</small></button>
+    <button type="button" id="doors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v18H3zM13 3h8v18h-8zM5.5 6v6h3V6zM15.500 6v6h3V6z" fill-rule="evenodd"/></svg><b>Shut doors</b><small>train doors</small><kbd>D</kbd></button>
+    <button type="button" id="cabin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0zm3 3.500a2 2 0 0 0-1 3.700V20h2v-2.800a2 2 0 0 0-1-3.700z" fill-rule="evenodd"/></svg><b>Shut cockpit</b><small>your door</small><kbd>C</kbd></button>
+    <button type="button" id="burn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5-6 8-6 14a5.500 5.500 0 0 0 11 0c0-3-1.500-5-2.500-6 0 2-.8 3-2 3.500C14.500 8 15 4 13 1zm-.8 14c1.500 1 2.300 2 2.300 3.300a2.300 2.300 0 0 1-4.600 0c0-1.300 1.300-2 2.300-3.300z" fill-rule="evenodd"/></svg><b>Burn car</b><small>pick a car camera</small><kbd>F</kbd></button>
   </div>
   <div id="riders"></div>
 </aside>

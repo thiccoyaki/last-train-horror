@@ -1,5 +1,15 @@
-// Every sound is synthesised here. There are no audio files.
-let ctx, master, wet, noise, loops;
+// All the audio. Recorded clips come from assets/audio.json; anything missing from it falls back
+// to a version synthesised here, so the game always has sound.
+//
+// Four channels, so things sit where they should:
+//   radio   the dispatcher. On top of everything; the rest dips while they talk
+//   world   monsters, doors, impacts
+//   beds    train, wind, hum, dread
+//   people  passengers, kept well down: you're overhearing them on a camera
+let ctx, master, wet, noise, loops, dest, bus = {};
+const volume = {}, want = { radio: 1, world: 1, beds: 1, people: 1 }; // the player's sliders, kept apart from ducking
+const clips = {}, packed = {};
+let radioNow = null, radioUntil = 0;
 export let muted = false;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -24,24 +34,38 @@ export function startSound() {
   wet = ctx.createGain();
   wet.gain.value = 0.5;
   wet.connect(verb).connect(master);
+  for (const [name, level] of Object.entries({ radio: 1, world: 1, beds: 1, people: 1 })) {
+    bus[name] = ctx.createGain();
+    bus[name].gain.value = level;
+    volume[name] = ctx.createGain();
+    volume[name].gain.value = want[name];
+    bus[name].connect(volume[name]).connect(master);
+  }
+  dest = bus.world;
   const bed = (type, freq, q) => {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
-    s.connect(f).connect(g).connect(master); s.start(0, Math.random() * 2);
+    s.connect(f).connect(g).connect(bus.beds); s.start(0, Math.random() * 2);
     return { f, g };
   };
   const tone = (type, freq, cut) => {
     const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     o.type = type; o.frequency.value = freq; f.type = "lowpass"; f.frequency.value = cut; g.gain.value = 0;
-    o.connect(f).connect(g).connect(master); o.start();
+    o.connect(f).connect(g).connect(bus.beds); o.start();
     return { o, f, g };
   };
   loops = {
     rumble: bed("lowpass", 90, 0.8), wind: bed("bandpass", 520, 0.7), hall: bed("lowpass", 240, 0.4), static: bed("highpass", 2500, 0.3), fire: bed("bandpass", 380, 0.5),
     hum: tone("sawtooth", 60, 260), motor: tone("sawtooth", 50, 420), dread: tone("sawtooth", 41, 150), dread2: tone("sawtooth", 43.6, 170), whine: tone("sine", 880, 4000),
   };
+  decodeAll();
 }
 export const setMuted = (m) => { muted = m; if (ctx) master.gain.setTargetAtTime(m ? 0 : 0.85, ctx.currentTime, 0.03); };
+// level: 1 is as mixed. Squared, so the slider sounds even all the way along.
+export function setVolume(name, level) {
+  want[name] = level * level;
+  if (ctx) volume[name].gain.setTargetAtTime(want[name], ctx.currentTime, 0.03);
+}
 export const pauseSound = (p) => ctx && (p ? ctx.suspend() : ctx.resume());
 
 // Continuous levels, set every frame.
@@ -49,12 +73,16 @@ export function mix({ speed, view, danger, power, fire, camera }) {
   if (!ctx) return;
   const t = ctx.currentTime, to = (p, v, k = 0.12) => p.setTargetAtTime(v, t, k);
   const go = Math.min(1, speed / 22);
-  to(loops.rumble.g.gain, 0.05 + go * 0.75); to(loops.rumble.f.frequency, 60 + go * 110);
+  const real = (name) => (loops[name] ? 0.3 : 1); // turn the synthetic bed down once there's a recording
+  if (loops.loop_train) { to(loops.loop_train.g.gain, go * (view === "Cockpit" ? 0.7 : 0.5)); to(loops.loop_train.s.playbackRate, 0.72 + go * 0.3); }
+  if (loops.loop_hall) to(loops.loop_hall.g.gain, view === "Platform" ? 0.4 : 0.06);
+  if (loops.loop_dread) to(loops.loop_dread.g.gain, danger * 0.6, 0.6);
+  to(loops.rumble.g.gain, (0.05 + go * 0.75) * (real("loop_train") + 0.15)); to(loops.rumble.f.frequency, 60 + go * 110);
   to(loops.wind.g.gain, go * go * 0.09); to(loops.wind.f.frequency, 380 + go * 500);
   to(loops.motor.g.gain, go * 0.035 * power); to(loops.motor.o.frequency, 40 + go * 105);
-  to(loops.hall.g.gain, view === "Platform" ? 0.16 : 0.03); to(loops.static.g.gain, camera ? 0.006 : 0);
+  to(loops.hall.g.gain, (view === "Platform" ? 0.16 : 0.03) * real("loop_hall")); to(loops.static.g.gain, camera ? 0.006 : 0);
   to(loops.hum.g.gain, 0.012 * power); to(loops.fire.g.gain, fire * 0.55);
-  to(loops.dread.g.gain, danger * 0.16, 0.5); to(loops.dread2.g.gain, danger * 0.15, 0.5);
+  to(loops.dread.g.gain, danger * 0.16 * real("loop_dread"), 0.5); to(loops.dread2.g.gain, danger * 0.15 * real("loop_dread"), 0.5);
   to(loops.dread.f.frequency, 120 + danger * 260, 0.5); to(loops.whine.g.gain, danger > 0.7 ? (danger - 0.7) * 0.035 : 0, 0.4);
 }
 
@@ -68,8 +96,8 @@ function hiss(t, { type = "bandpass", from = 800, to = from, q = 1, attack = 0.0
   s.buffer = noise; s.loop = true; f.type = type; f.Q.value = q;
   f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + attack + decay);
   env(g, t, attack, peak, decay);
-  s.connect(f).connect(g).connect(master);
-  if (echo) { const e = ctx.createGain(); e.gain.value = echo; g.connect(e).connect(wet); }
+  s.connect(f).connect(g).connect(dest);
+  if (echo) { const e = ctx.createGain(); e.gain.value = echo; g.connect(e).connect(dest.echo || wet); }
   s.start(t, Math.random() * 2); s.stop(t + attack + decay + 0.05);
 }
 function note(t, { type = "sine", from = 440, to = from, attack = 0.005, peak = 0.2, decay = 0.2, echo = 0, wobble = 0, rate = 7, cut = 0 }) {
@@ -79,8 +107,8 @@ function note(t, { type = "sine", from = 440, to = from, attack = 0.005, peak = 
   env(g, t, attack, peak, decay);
   let out = o;
   if (cut) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cut; o.connect(f); out = f; }
-  out.connect(g).connect(master);
-  if (echo) { const e = ctx.createGain(); e.gain.value = echo; g.connect(e).connect(wet); }
+  out.connect(g).connect(dest);
+  if (echo) { const e = ctx.createGain(); e.gain.value = echo; g.connect(e).connect(dest.echo || wet); }
   o.start(t); o.stop(t + attack + decay + 0.05);
 }
 
@@ -121,9 +149,129 @@ const PLAY = {
     hiss(t, { from: 2600, to: 900, q: 0.7, attack: 0.01, peak: 0.9, decay: 1.4, echo: 0.4 }); note(t, { from: 62, to: 30, peak: 0.9, decay: 1.2 });
   },
 };
-export function play(name, volume) {
-  if (!ctx || muted || ctx.state !== "running") return;
-  const t = ctx.currentTime + 0.005;
-  if (VOICES[name]) VOICES[name](t, volume ?? 1);
-  else PLAY[name]?.(t);
+// Where a sound is heard from: how loud it gets through, and how muffled.
+const NEAR = { gain: 1, cut: 20000 };
+export function place({ view, where, metres = 0, doors = 0, cabin = false }) {
+  let gain = 1 / (1 + metres * 0.24), cut = 15000 / (1 + metres * 0.09);
+  const muffle = (g, c) => { gain *= g; cut = Math.min(cut, c); };
+  if (where === "platform") {
+    if (doors > 0.6) muffle(0.55, 1500);
+    if (view === "Cockpit") muffle(0.4, 900);
+    else if (view !== "Platform") muffle(0.45, 1200);
+  } else if (view !== where) { // in one of the cars, and you're not watching that camera
+    if (view === "Cockpit" && where === "Car1") muffle(cabin ? 0.35 : 0.7, cabin ? 650 : 5000);
+    else muffle(0.28, 700);
+  }
+  return { gain, cut };
 }
+
+function channel(name, { gain, cut }) {
+  const g = ctx.createGain(), f = ctx.createBiquadFilter(), e = ctx.createGain();
+  g.gain.value = gain; f.type = "lowpass"; f.frequency.value = cut; e.gain.value = gain;
+  g.connect(f).connect(bus[name]);
+  if (name === "world") e.gain.value = gain * want.world;
+  e.connect(wet);
+  g.echo = f.frequency.value > 3000 ? e : null;
+  return g;
+}
+function clip(name, out, { rate = 1, echo = 0 } = {}) {
+  const buffer = clips[name];
+  if (!buffer) return 0;
+  const s = ctx.createBufferSource();
+  s.buffer = buffer; s.playbackRate.value = rate;
+  s.connect(out);
+  if (echo) { const e = ctx.createGain(); e.gain.value = echo; out.connect(e).connect(wet); s.onended = () => e.disconnect(); }
+  s.start();
+  out.source = s;
+  return buffer.duration / rate;
+}
+const live = () => ctx && !muted && ctx.state === "running";
+
+// Effects. `at` is what place() returned; leave it out for something right here.
+export function play(name, at = NEAR) {
+  if (!live()) return;
+  const out = channel("world", at), rate = ["step", "run", "slide", "knock", "camera"].includes(name) ? rnd(0.93, 1.07) : 1;
+  if (clip(name, out, { rate, echo: ["knock", "blackout"].includes(name) ? 0.3 : 0 })) return;
+  const old = dest;
+  dest = out;
+  PLAY[name]?.(ctx.currentTime + 0.005);
+  dest = old;
+}
+// A monster. mood: "near" while it stalks, "attack" when it runs, changes or gets you.
+const lastCry = {};
+export function monster(kind, mood, at) {
+  if (!live() || (lastCry[kind] || 0) > ctx.currentTime) return;
+  const out = channel("world", at), take = mood === "attack" ? kind + "_attack" : kind + (at.gain > 0.4 || Math.random() < 0.3 ? "_2" : "_1");
+  const length = clip(take, out, { rate: rnd(0.94, 1.05), echo: mood === "attack" ? 0.35 : 0.22 });
+  lastCry[kind] = ctx.currentTime + (length ? length * 0.8 : 0.9);
+  if (length) return;
+  const old = dest;
+  dest = out;
+  VOICES[kind]?.(ctx.currentTime + 0.005, mood === "attack" ? 1.25 : 0.9);
+  dest = old;
+}
+// The dispatcher. Returns how long the line runs, or 0 if there's no recording of it.
+export function radio(id, urgent = false) {
+  if (!live()) return 0;
+  const t = ctx.currentTime;
+  if (radioNow && radioUntil > t) {
+    if (!urgent) return 0;
+    try { radioNow.stop(); } catch { /* already over */ }
+  }
+  const out = ctx.createGain();
+  out.gain.value = 0.95;
+  out.connect(bus.radio);
+  const length = clip("d_" + id, out);
+  if (!length) { PLAY.radio(t + 0.005); return 0; }
+  radioNow = out.source;
+  radioUntil = t + length;
+  for (const [name, dip] of [["world", 0.55], ["beds", 0.45], ["people", 0.25]]) {
+    const g = bus[name].gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(dip, t, 0.06);
+    g.setTargetAtTime(1, t + length - 0.1, 0.25);
+  }
+  return length;
+}
+// Everything drops away for a moment.
+export function hush(seconds) {
+  if (!live()) return;
+  const t = ctx.currentTime, g = master.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(0.02, t, 0.02);
+  g.setTargetAtTime(0.85, t + seconds, 0.004);
+}
+// Passengers: about a tenth as loud as the dispatcher, and only on the camera that can see them.
+export function passenger(id, at) {
+  if (!live() || at.cut < 2000) return 0;
+  return clip(id, channel("people", { gain: 0.13 * at.gain, cut: Math.min(at.cut, 5200) }), { rate: rnd(0.96, 1.05) });
+}
+
+export async function loadClips() {
+  try {
+    const res = await fetch(new URL("../assets/audio.json", import.meta.url));
+    if (!res.ok) return;
+    for (const c of await res.json()) packed[c.name] = c;
+    if (ctx) decodeAll();
+  } catch { /* synthesised sounds cover for it */ }
+}
+async function decodeAll() {
+  for (const [name, c] of Object.entries(packed)) {
+    if (clips[name]) continue;
+    try { clips[name] = await ctx.decodeAudioData(Uint8Array.from(atob(c.mp3), (x) => x.charCodeAt(0)).buffer); } catch { continue; }
+    delete packed[name];
+    if (!c.loop) continue;
+    const s = ctx.createBufferSource(), g = ctx.createGain(); // recorded loops take over from the synthetic beds
+    const b = clips[name], pad = 0.06; // mp3 adds a sliver of silence at each end
+    s.buffer = b; s.loop = true; s.loopStart = pad; s.loopEnd = b.duration - pad;
+    g.gain.value = 0;
+    s.connect(g).connect(bus.beds);
+    s.start();
+    loops[name] = { g, s };
+  }
+}
+export const levels = () => { // for tests: how loud each channel is right now
+  const out = {};
+  for (const k in bus) { bus[k].meter ||= (() => { const a = ctx.createAnalyser(); a.fftSize = 8192; bus[k].connect(a); return a; })(); const d = new Float32Array(8192); bus[k].meter.getFloatTimeDomainData(d); out[k] = Math.sqrt(d.reduce((x, y) => x + y * y, 0) / d.length); }
+  return out;
+};
