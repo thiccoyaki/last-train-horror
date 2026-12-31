@@ -48,7 +48,10 @@ export const Config = {
   Feeding: {
     monster: 0.7, // monsters eat this much faster
     shy: 9, // how long it will hold off while its car is being watched
-    transformAt: 2, // meals before a disguised creature stops pretending
+    transformAt: 2, // meals before a disguised creature stops pretending and is fully formed
+    // Fully formed creatures want you. They charge the cockpit as soon as they're aboard or formed,
+    // again every two meals, and whenever their own car has nothing left to eat.
+    charge: 2.5, // seconds of warning before one runs
     grace: 7, // seconds from the last passenger to it reaching the cockpit
   },
   Burn: {

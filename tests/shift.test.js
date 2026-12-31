@@ -151,7 +151,7 @@ test("fire sends creatures in the other car to the cockpit: a shut door holds, a
     const seen = run(s, 3.1);
     assert(has(seen, "Rush") && t.rush && !Rules.move(s, t.id));
     const after = run(s, 9);
-    if (shut) assert(has(after, "RushOver") && !t.rush && t.car === 1 && s.phase !== "Lost");
+    if (shut) assert(has(after, "RushOver") && !t.rush && t.car === car && s.phase !== "Lost");
     else assert(after.some((e) => e.type === "Lost" && e.id === t.id));
   }
 });
@@ -162,6 +162,36 @@ test("nearly every stop has a creature, and there are always enough people to wi
     assert.equal(humans, d.humans);
     assert(plan.every((q) => q.length > 0) && plan.slice(1).filter((q) => q.some((c) => c.kind !== "Human")).length === d.creatures);
   }
+});
+test("a fully formed creature charges the cockpit: a shut door holds, an open one doesn't", () => {
+  for (const kind of ["Glutton", "Lurker"]) for (const car of [1, 2]) for (const shut of [true, false]) {
+    const s = at(["Human", "Human", "Human", "Human", kind]);
+    for (const p of s.people) Object.assign(p, { car, at: 1, delay: 0 });
+    const t = s.people[4];
+    Object.assign(t, { eaten: 1, due: 0.1 });
+    s.people.slice(0, 2).forEach((p) => { p.car = 3 - car; });
+    assert(has(run(s, 0.3), "Charging") && t.monster && !t.rush);
+    if (shut) Rules.setCockpit(s, true);
+    const seen = run(s, 11);
+    assert(has(seen, "Rush"));
+    if (shut) assert(has(seen, "RushOver") && s.phase !== "Lost"); else assert(seen.some((e) => e.type === "Lost" && e.id === t.id));
+  }
+});
+test("fully formed creatures charge as they board, need no seat, and stay in their own car", () => {
+  const s = at(["Lurker"]);
+  for (let i = 0; i < 8; i++) s.people.push({ id: 50 + i, kind: "Human", car: 1, at: 1, delay: 0, due: 99, eaten: 0, monster: false, turned: false });
+  const m = s.people[0];
+  Object.assign(m, { at: 0.99, delay: 0 });
+  Rules.setCockpit(s, true);
+  assert(run(s, 1).some((e) => e.type === "Charging" && e.why === "boarded") && m.car === 1 && Rules.count(s, 1) === 9 && Rules.seated(s, 1) === 8);
+  s.power = 100;
+  assert(has(run(s, 9), "RushOver") && m.car === 1);
+  // Everyone leaves its car: it doesn't follow them, it comes for you.
+  for (const p of s.people) if (p !== m) p.car = 2;
+  m.due = 0;
+  const seen = run(s, 0.2);
+  assert(!has(seen, "Crossed") && seen.some((e) => e.type === "Charging" && e.why === "starving") && m.car === 1);
+  assert(Rules.move(s, s.people[1].id), "a car with only a creature in it has room");
 });
 test("a sprinter waits for the humans to board, then outruns everything, but doors still stop it", () => {
   const s = Rules.create("Normal", seeded(4));
@@ -219,7 +249,7 @@ function play(style, difficulty, seed) {
           for (const p of s.people) if (p.car === worst.car && Rules.living(p) && !moved) moved = !!Rules.move(s, p.id);
           if (!moved) Rules.burn(s, worst.car);
         }
-        const brace = s.hunting || !!s.burning || s.people.some((p) => p.rush);
+        const brace = s.hunting || !!s.burning || s.people.some((p) => p.rush || p.charge > 0);
         if (brace !== s.cockpitShut) Rules.setCockpit(s, brace);
       } else if (style === "burner" && !s.burning && s.fires > 0 && Rules.count(s, 1) >= 4) Rules.burn(s, 1);
     }

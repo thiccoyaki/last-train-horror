@@ -17,7 +17,7 @@ export function makeVisitors(scene, world) {
 
   const place = (who, x, z, face) => { who.root.position.set(x, who.lift || 0, z); who.root.rotation.y = face; };
   const free = (car) => {
-    const taken = new Set([...figures.values()].filter((f) => f.car === car).map((f) => f.seat));
+    const taken = new Set([...figures.values()].filter((f) => f.car === car && !f.creature).map((f) => f.seat));
     for (let i = 0; i < SEATS.length; i++) if (!taken.has(i)) return i;
     return 0;
   };

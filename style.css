@@ -54,7 +54,7 @@ button:disabled { color: #6f7f76; cursor: default; transform: none; }
 #views .nose { border-radius: 26px 4px 4px 9px; margin: 0; } #views .car { border-radius: 4px; }
 #views .side { border-radius: 7px; margin-left: 9px; }
 #views [aria-selected=true] { background: var(--cream); color: #17201d; box-shadow: 0 3px 0 #0009; }
-.seats { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: 100%; max-width: 86px; }
+.seats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; width: 100%; max-width: 86px; }
 .seats i { height: 7px; border-radius: 2px; background: #ffffff1f; } .seats .on { background: var(--cream); } .seats .bad { background: var(--red); height: 11px; margin-top: -2px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 [aria-selected=true] .seats i { background: #0002; } [aria-selected=true] .seats .on { background: #2b3a35; } [aria-selected=true] .seats .bad { background: #b3200c; }
 #views em { display: none; position: absolute; right: -4px; top: -7px; width: 23px; height: 23px; border-radius: 50%; background: var(--amber); color: #1b1206; font: 800 18px/23px var(--type); text-align: center; }

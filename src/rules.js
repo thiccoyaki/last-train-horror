@@ -3,7 +3,7 @@
 // Ported from ShiftRules.luau, then given sprinting monsters and stops with two creatures.
 //
 // person: { id, kind, oddity, car (0 = platform, 1, 2), at (1 = at the doors), delay, patience,
-//           runner, windup, sprinting, rush (running for the cockpit), due, eaten, monster (visibly not human), turned (a Carrier's zombie), fate }
+//           runner, windup, sprinting, charge (seconds until it runs), rush (running for the cockpit), due, eaten, monster (visibly not human), turned (a Carrier's zombie), fate }
 
 import { Config } from "./config.js";
 
@@ -13,6 +13,8 @@ export const living = (p) => p.kind === "Human" && !p.turned;
 const pick = (list, roll) => list[Math.floor(roll() * list.length)];
 const running = (s) => s.phase === "Riding" || s.phase === "Stopped";
 export const count = (s, car) => s.people.reduce((n, p) => n + (p.car === car ? 1 : 0), 0);
+// Fully formed creatures don't sit, so they never fill a car or get kept out of a full one.
+export const seated = (s, car) => s.people.reduce((n, p) => n + (p.car === car && !p.monster ? 1 : 0), 0);
 export const find = (s, id) => s.people.find((p) => p.id === id);
 export const score = (s) => s.delivered - s.burned * Config.Difficulty[s.difficulty].penalty;
 
@@ -106,7 +108,7 @@ export function move(s, id) {
   const p = find(s, id);
   if (!running(s) || !p || p.car === 0 || p.monster || p.turned || p.rush) return null;
   const to = p.car === 1 ? 2 : 1;
-  if (count(s, to) >= SHIFT.seats) return null;
+  if (seated(s, to) >= SHIFT.seats) return null;
   p.car = to;
   return [{ type: "Moved", id, car: to }];
 }
@@ -231,12 +233,13 @@ function walkers(s, dt, events) {
     if (stuck && !open) giveUp(p);
     else if (p.at >= 1) {
       if (open) {
-        const car = count(s, 1) < SHIFT.seats ? 1 : 2;
-        if (count(s, car) < SHIFT.seats) {
+        const car = p.monster || seated(s, 1) < SHIFT.seats ? 1 : 2;
+        if (p.monster || seated(s, car) < SHIFT.seats) {
           p.car = car;
           p.fate = "Aboard";
           s.log.push(p);
           events.push({ type: "Boarded", id: p.id, car });
+          if (p.monster) charge(p, "boarded", events);
         }
       } else if (p.kind !== "Human") giveUp(p);
     }
@@ -291,6 +294,13 @@ function feeding(s, dt, events) {
         e.monster = true;
         events.push({ type: "Transformed", id: e.id });
       }
+      if (e.eaten % rules.transformAt === 0) {
+        charge(e, e.eaten === rules.transformAt && !Config.Monsters.includes(e.kind) ? "formed" : "fed", events);
+      }
+    } else if (food.length && e.monster) {
+      // Fully formed ones stay in their own car. With nothing left to eat there, they try you.
+      e.due = feed * rules.monster;
+      charge(e, "starving", events);
     } else if (food.length) {
       // Nothing left in here. It goes looking next door.
       e.car = e.car === 1 ? 2 : 1;
@@ -320,6 +330,19 @@ function hunting(s, dt, events) {
   }
 }
 
+function charge(p, why, events) {
+  if (p.rush || p.charge > 0) return;
+  p.charge = Config.Feeding.charge;
+  events.push({ type: "Charging", id: p.id, why });
+}
+
+function startRush(p) {
+  p.charge = 0;
+  if (p.rush) return;
+  p.rush = { from: p.car, time: 0, pound: 0 };
+  p.car = 1;
+}
+
 function fire(s, dt, events) {
   const b = s.burning;
   if (!b) return;
@@ -337,8 +360,7 @@ function fire(s, dt, events) {
   const ids = [];
   for (const p of s.people) {
     if (p.car === 0 || p.kind === "Human") continue;
-    p.rush = { from: p.car, time: 0, pound: 0 };
-    p.car = 1;
+    startRush(p);
     ids.push(p.id);
   }
   if (ids.length) events.push({ type: "Rush", ids });
@@ -347,6 +369,10 @@ function fire(s, dt, events) {
 function rushing(s, dt, events) {
   let over = false;
   for (const p of s.people) {
+    if (p.charge > 0 && (p.charge -= dt) <= 0) {
+      startRush(p);
+      events.push({ type: "Rush", ids: [p.id] });
+    }
     if (!p.rush) continue;
     p.rush.time += dt;
     if (p.rush.time < Config.Burn.reach[p.rush.from]) continue;
@@ -356,9 +382,9 @@ function rushing(s, dt, events) {
       return;
     }
     p.rush.pound += dt;
-    if (p.rush.pound >= Config.Burn.pound) { p.rush = null; over = true; }
+    if (p.rush.pound >= Config.Burn.pound) { p.car = p.rush.from; p.rush = null; over = true; }
   }
-  if (over && !s.people.some((p) => p.rush)) events.push({ type: "RushOver" });
+  if (over && !s.people.some((p) => p.rush)) events.push({ type: "RushOver", cars: [...new Set(s.people.filter((p) => p.car && p.monster).map((p) => p.car))] });
 }
 
 export function step(s, dt) {

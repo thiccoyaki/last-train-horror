@@ -228,7 +228,11 @@ function handle(events) {
       glitch = 1;
       Sound.play("fed", inCar(who ? who.car : 1));
       if (now > fedAt) { fedAt = now + 25; dispatch("fed", false, "bad"); } else say("A scream from the cars.", "bad");
-    } else if (e.type === "Transformed") { if (who) { visitors.transform(who); hurt[who.car] = 2.2; } Sound.play("transform", inCar(who ? who.car : 1)); dispatch("transform", true, "bad"); }
+    } else if (e.type === "Transformed") { if (who) { visitors.transform(who); hurt[who.car] = 2.2; } Sound.play("transform", inCar(who ? who.car : 1)); dispatch("transform", true, "bad", "Something back there just stopped pretending. Shut your cockpit!"); }
+    else if (e.type === "Charging") {
+      Sound.monster(visitors.figures.get(e.id)?.creature || "flesh", "attack", inCar(who.car));
+      if (e.why !== "formed") say(e.why === "boarded" ? "It's aboard, and it wants you. Shut your cockpit!" : e.why === "starving" ? "Nothing left to eat in there. It's coming for you. Shut your cockpit!" : "It's still hungry. It's turning towards your door.", "bad", true);
+    }
     else if (e.type === "Blackout") { Sound.play("blackout"); glitch = 1; dispatch("blackout", true, "bad"); }
     else if (e.type === "PowerBack") { Sound.play("good"); dispatch("power", true, "good"); }
     else if (e.type === "BurnStarted") { Sound.play("arm"); dispatch("burn", true, "bad", `Burning car ${e.car}. Shut your cockpit: anything in the other car will run for you.`); }
@@ -241,7 +245,7 @@ function handle(events) {
       say(e.humans ? `Car ${e.car} is clean. ${e.humans} of them ${e.humans === 1 ? "was" : "were"} human.` : `Car ${e.car} is clean. Nobody human in there.`, e.humans ? "bad" : "good", true);
     } else if (e.type === "Hunting") { knockAt = now + 3; if (!state.people.some((p) => p.rush)) dispatch("hunting", true, "bad", "Nobody left back there. It's coming to the cockpit. SHUT YOUR DOOR."); }
     else if (e.type === "Rush") { knockAt = 0; glitch = 1; for (const id of e.ids) { const f = visitors.figures.get(id); Sound.monster(f?.creature || "flesh", "attack", inCar(1)); } dispatch("rush", true, "bad", e.ids.length > 1 ? "They're running for the cockpit! SHUT YOUR DOOR." : "It's running for the cockpit! SHUT YOUR DOOR."); }
-    else if (e.type === "RushOver") { say("It gave up on your door. It's in car 1.", "good", true); Sound.play("good"); }
+    else if (e.type === "RushOver") { say(e.cars.length === 1 ? `It gave up on your door. It's in car ${e.cars[0]}.` : "They gave up on your door.", "good", true); Sound.play("good"); }
     else if (e.type === "HuntOver") say("It went back for the passengers.", "info", true);
     else if (e.type === "Radio") dispatch("radio_" + (e.oddity || e.kind));
     else if (e.type === "Won") finish(true, "You got enough of them to the last stop.", 6);
@@ -321,8 +325,12 @@ function hud() {
     const v = b.dataset.view;
     b.setAttribute("aria-selected", v === cam);
     if (v.startsWith("Car")) {
-      const inside = s.people.filter((p) => p.car === +v[3]), seats = b.querySelector(".seats").children;
-      for (let i = 0; i < seats.length; i++) { const p = inside[i], c = !p ? "" : p.monster || p.turned ? "bad" : "on"; if (seats[i].className !== c) seats[i].className = c; }
+      // Fully formed creatures don't take a seat, so each gets a mark of its own after the eight.
+      const inside = s.people.filter((p) => p.car === +v[3]), loose = inside.filter((p) => p.monster), row = b.querySelector(".seats"), seats = row.children;
+      const order = [...inside.filter((p) => !p.monster), ...Array(Config.Shift.seats)].slice(0, Config.Shift.seats).concat(loose);
+      while (seats.length < order.length) row.append(document.createElement("i"));
+      while (seats.length > order.length) row.lastChild.remove();
+      for (let i = 0; i < seats.length; i++) { const p = order[i], c = !p ? "" : p.monster || p.turned ? "bad" : "on"; if (seats[i].className !== c) seats[i].className = c; }
       const words = `Car ${v[3]}, ${inside.length} aboard`;
       if (b.ariaLabel !== words) b.ariaLabel = words;
     }
@@ -330,7 +338,7 @@ function hud() {
   }
   const btn = (el, big, small, off, cls = "") => { put(el.children[1], big); put(el.children[2], small); el.disabled = off; el.className = cls; };
   btn($("doors"), riding ? "Doors shut" : s.doorsWanted ? "Open doors" : "Shut doors", riding ? "moving" : s.doorsWanted ? "draining power" : "they're open", s.phase !== "Stopped" || s.blackout, s.doorsWanted ? "held" : "");
-  const brace = s.hunting || !!s.burning || s.people.some((p) => p.rush); // something is, or is about to be, coming
+  const brace = s.hunting || !!s.burning || s.people.some((p) => p.rush || p.charge > 0); // something is, or is about to be, coming
   btn($("cabin"), s.cockpitShut ? "Open cockpit" : "Shut cockpit", s.cockpitShut ? (brace ? "keep it shut" : "draining power") : brace ? "do it now" : "your door", s.blackout, s.cockpitShut ? "held" : brace && !s.blackout ? "now" : "");
   const car = cam === "Car1" ? 1 : cam === "Car2" ? 2 : 0;
   if (s.burning) btn($("burn"), `Stop! ${Math.ceil(s.burning.left)}`, `burning car ${s.burning.car}`, false, "sure");

@@ -10,7 +10,7 @@ A port of the Roblox version.
 
 ```bash
 npm start      # http://localhost:5188  (any static server works, there is no build step)
-npm test       # the 15 rule tests, with simulated players
+npm test       # the 17 rule tests, with simulated players
 ```
 
 Keys: `1`-`4` cameras, front of the train to back and then the platform, `D` doors, `C` cockpit door, `F` fire (twice), `M` move the picked passenger, `P` pause.
@@ -26,7 +26,7 @@ It's plain files, so GitHub Pages serves it as is: Settings, Pages, deploy from 
 | File | What it does |
 |---|---|
 | `src/config.js` | Every tunable number, creature lists, unlock stops |
-| `src/rules.js` | The whole shift as plain logic. Ported from `ShiftRules.luau`, plus sprinting monsters stops with two creatures, and the rush for the cockpit when a car burns |
+| `src/rules.js` | The whole shift as plain logic. Ported from `ShiftRules.luau`, plus sprinting monsters stops with two creatures, and creatures rushing the cockpit, when a car burns or once they're fully formed |
 | `src/main.js` | Loop, buttons, messages, jumpscare, report |
 | `src/visitors.js` | Places passengers, their quirks and tells |
 | `src/cast.js` | Loads and dresses characters, all animation |
