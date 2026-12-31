@@ -24,8 +24,8 @@ export function makeView(canvas, stage) {
         p = .5 + c * (1. + cctv * .07 * dot(c, c));
         float row = floor(p.y * 90.), g = glitch * cctv;
         float jump = step(1. - g * .4, h(vec2(row, floor(time * 17.))));
-        p.x += jump * (h(vec2(row, time)) - .5) * .07 * g + cctv * .0007 * sin(p.y * 40. + time * 3.);
-        float split = .0006 + .0013 * cctv + .01 * g * jump;
+        p.x += jump * (h(vec2(row, time)) - .5) * .07 * g;
+        float split = .0002 + .0003 * cctv + .004 * g * jump;
         vec3 col = vec3(texture2D(map, p + vec2(split, 0)).r, texture2D(map, p).g, texture2D(map, p - vec2(split, 0)).b) + glow(p);
         col = aces(col * 1.35);
         float l = dot(col, vec3(.3, .59, .11));
@@ -78,7 +78,7 @@ export function makeView(canvas, stage) {
     camera.fov = Math.min(88, Math.max(c.fov, (Math.atan(wide / aspect) * 360) / Math.PI));
     camera.updateProjectionMatrix();
     camera.position.set(...c.at);
-    const s = v.shake * 0.05 + sway * 0.004;
+    const s = v.shake * 0.05 + sway * 0.0012;
     camera.position.y += s * Math.sin(t * 37); camera.position.z += s * Math.sin(t * 29 + 1);
     if (view === "Cockpit") look.set(c.at[0] + Math.cos(v.yaw) * Math.cos(v.pitch), c.at[1] + Math.sin(v.pitch), c.at[2] + Math.sin(v.yaw) * Math.cos(v.pitch));
     else look.set(...c.to);
